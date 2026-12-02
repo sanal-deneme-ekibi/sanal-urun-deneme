@@ -7,9 +7,9 @@ Kaynak belgeler: [`ml/veri-protokolu.md`](../ml/veri-protokolu.md) ·
 [`docs/glb-sozlesmesi.md`](glb-sozlesmesi.md) · [`services/ai/README.md`](../services/ai/README.md)
 
 > **Sayılar hakkında:** bu taslakta yer alan ölçüm sonuçları yalnızca çalıştırılıp
-> kaydedilmiş olanlardır. Model 1 metrikleri (#33) ve ölçü doğruluğu testi (#34) henüz
-> çalışmadı; o tablolar `ml/results/` altındaki gerçek çıktılarla doldurulacak, buraya
-> tahmini değer yazılmayacak.
+> kaydedilmiş olanlardır. Ölçü doğruluğu testi (#34) çalıştı, Tablo 2 sonuçlarını
+> `ml/results/olcu-dogrulugu/rapor.md`'den alıyor. Model 1 metrikleri (#33) henüz yok; Tablo 1
+> `ml/results/` altındaki gerçek çıktılarla doldurulacak, buraya tahmini değer yazılmayacak.
 
 ---
 
@@ -172,50 +172,140 @@ Bölme sabit bir rastgelelik tohumuyla üretiliyor, yani tekrarlanabilir (`ml/sc
 
 ---
 
-## 4. Ölçü çözücü
+## 4. 3B avatar ve kıyafet şablonu
 
-### 4.1 Problem
+Sistemin 3B tarafı iki varlıktan oluşuyor: kullanıcının ölçüleriyle şekillenen **avatar** ve
+ürünün beden tablosuna göre şekillenen **kıyafet şablonu**. İkisi de Blender'da Python
+betikleriyle üretiliyor (`blender/scripts/`), elle modelleme yapılmıyor; böylece bir ayar
+değişince bütün dosyalar aynı betikle yeniden üretilebiliyor. Kadın ve erkek için ayrı avatar
+ve ayrı şablon var. Dosyaların ortak kuralları (shape key adları, birimler, UV düzeni, anahtar
+noktalar) `docs/glb-sozlesmesi.md`'de sabitlendi.
 
-Avatar, Blender'da tanımlanmış beş shape key ile şekilleniyor: `height`, `chest`, `waist`,
-`hip`, `weight`. Her key 0–1 arasında bir ağırlık alıyor. Kullanıcı ise cm cinsinden ölçü
+### 4.1 Avatar üretimi
+
+Avatar, MakeHuman'ın Blender eklentisi **MPFB2** ile üretiliyor (`avatar_olustur.py`). Önce bütün
+ölçüleri en küçük hâlinde bir taban vücut, sonra her shape key için o ölçünün en büyük hâli
+üretiliyor. Avatarın yedi shape key'i var: `height`, `chest`, `waist`, `hip`, `weight`,
+`arm_length`, `leg_length`. Kol ve bacak boyu boydan bağımsız key'ler: aynı boyda kolu ya da
+bacağı uzun insanları da gösterebilmek için. Key'lerin aralıkları ANSUR II'deki gerçek kişileri
+kapsayacak şekilde ayarlandı.
+
+Tarayıcıda akıcı çalışması için taban vücut **20.000 üçgen** sınırının altına sadeleştiriliyor.
+Sadeleştirilmiş mesh'in her köşesi tam çözünürlüklü yüzeydeki bir üçgene bağlanıyor ve aynı bağ
+bütün key'lere uygulanıyor; böylece hepsi aynı topolojide shape key oluyor (MakeHuman'ın proxy
+yöntemine benzer).
+
+Görünüm bilinçli olarak **vitrin mankeni**: kasık ve yüzdeki anatomik ayrıntılar Laplace
+yumuşatmasıyla siliniyor, avatar iç çamaşırlı (kadında sütyen ve külot, erkekte boxer). Çamaşır
+ayrı bir mesh değil, cilt dokusuna çiziliyor; avatar tek mesh kalıyor, çamaşır shape key'lerle
+birlikte geriliyor ve ölçümleri etkilemiyor.
+
+### 4.2 Avatarın ölçülmesi ve kalibrasyonu
+
+Ölçü çözücünün (5. bölüm) ihtiyaç duyduğu "her key her ölçüyü ne kadar değiştiriyor" bilgisi
+Blender'da avatar ölçülerek çıkarılıyor (`olcum.py`). Çevreler vücudun yatay kesitlerinden
+ölçülüyor: kesitin dışbükey zarfının çevresi, yani mezuranın vücudu sardığı uzunluk. Ölçüm
+yükseklikleri sabit bir yüksekliğe değil vücudun kendi işaret noktalarına (kasık, koltuk altı)
+göre tanımlı; böylece bacak boyu değişince bel ölçüsü yanlış yere kaymıyor. Kol boyu omuz
+başından bileğe, iç bacak kasıktan yere ölçülüyor. Kilo, mesh hacminden yoğunlukla hesaplanıyor;
+yoğunluk ANSUR II'deki gerçek kişilerle ayarlandı (kadın 1,06, erkek 1,12 kg/L).
+
+Key'ler birlikte açıldığında etkileri tam toplanmadığı için kalibrasyon, key'leri tek tek 0'dan
+1'e götürerek değil, **taban + her key tek başına + 40 rastgele karışım** üzerinde en küçük
+kareler uyumuyla bulunuyor. Doğrusal modelin hatası uyumda kullanılmayan 12 ayrı karışımla
+ölçülüyor; ölçü başına ortalama hata kadında göğüs 0,36, bel 0,28, kalça 0,40 cm, erkekte göğüs
+0,46, bel 0,67, kalça 0,54 cm; boy ve iç bacakta 0,05 cm'nin altında.
+
+### 4.3 Tişört şablonu
+
+Şablon, hazır bir kıyafet modeli değil, avatarın kendi vücudundan **prosedürel** olarak
+üretiliyor (`sablon_tisort.py`):
+
+1. Gövde, vücudu yatay düzlemlerle keserek örülüyor: her kesitin dışbükey zarfına bolluk payı
+   ekleniyor ve zarf sabit sayıda noktaya (64) bölünüyor. Göğsün altında kumaş göğüsten düz
+   iniyor, bele oturmuyor.
+2. Kollar, kol ekseni boyunca eksene dik kesitlerle aynı şekilde örülüyor ve gövdedeki **kol
+   ağzına dikiliyor**: mesh'te açık kenar yalnızca yaka, etek ve iki manşet.
+3. Her halka aynı sayıda noktadan oluştuğu için bütün vücut key'leri ve ürün ölçüleri aynı
+   topolojide çıkıyor; farkları shape key oluyor. Şablon, avatarın yedi vücut key'ini aynı
+   adlarla taşıyor; arayüz avatara verilen ağırlıkları şablona da veriyor ve tişört avatarla
+   birlikte şekil değiştiriyor.
+
+Şablonun ayrıca üç **ürün key'i** var: `length` (tişört boyu), `width` (en, göğüs bolluğu) ve
+`sleeve` (kol boyu). Bunlar beden tablosundaki `boy_cm`, `en_cm`, `kol_cm` sütunlarına karşılık
+geliyor. Ürün key'lerinin ağırlıkları, avatardakine benzer bir kalibrasyon ve sınırlı en küçük
+kareler çözücüsüyle tablodaki ölçülerden bulunuyor. Fark şu: kıyafetin ölçüsü vücuda da bağlı
+(büyük göğüslü vücuttaki tişört de daha geniş), bu yüzden kalibrasyon vücut key'lerinin kıyafet
+ölçüsüne etkisini de (`govde_etki`) taşıyor. Bu etki hesaba katılmadığında 27 durumda ortalama
+hata 6,8 cm, katıldığında 3,2 cm ölçüldü (#41).
+
+`width` key'inin alt sınırı, kumaşın deriye en çok yaklaşabileceği yer olarak ayarlandı:
+daha dar bir değerde kalça ve kürek kemiğinde deri kumaştan dışarı çıkıyor. Bu ayarla varsayılan
+kadın vücutta M bedeni tabloya tam oturuyor; vücuttan dar bir bedenin (ör. S) en dar hâline
+inilemiyor ve arayüz bunu "avatarda biraz bol görünür" diye bildiriyor, çünkü o beden o kişiye
+gerçekte de olmaz.
+
+Şablonun UV düzeni sabit (ön, arka, kollar) ve Model 3'ün yedi anahtar noktasının şablon
+üzerindeki karşılıkları ayrı bir dosyada tutuluyor (`sablon_tisort_<model>.keypoints.json`).
+İkinci dönemin desen bükme adımı (1. bölüm, 4. adım) bu ikisinin üzerine kurulacak: ürün
+fotoğrafındaki noktalar şablondaki karşılıklarına eşlenerek doku UV düzenine oturtulacak.
+
+**Kapsam notu.** Plana göre giydirme ikinci dönemin işiydi; tişört şablonu ve giydirme birinci
+dönemde ön çalışma olarak hazırlandı ve arayüzde çalışıyor. Diğer türlerin (pantolon, gömlek,
+elbise, etek) şablonları ve desen bükme ikinci döneme kalıyor.
+
+---
+
+## 5. Ölçü çözücü
+
+### 5.1 Problem
+
+Avatar, Blender'da tanımlanmış yedi shape key ile şekilleniyor: `height`, `chest`, `waist`,
+`hip`, `weight`, `arm_length`, `leg_length` (4.1). Her key 0–1 arasında bir ağırlık alıyor. Kullanıcı ise cm cinsinden ölçü
 giriyor. Çözücünün işi bu dönüşümü ters yönde yapmak: verilen ölçülere en yakın avatarı
 üreten ağırlıkları bulmak.
 
 Zorluk, key'lerin birbirinden bağımsız olmaması. `weight` bütün çevreleri büyütüyor, `height`
 kiloyu artırıyor. Yani tek bir ölçüyü tek bir key'le ayarlamak mümkün değil.
 
-### 4.2 Kalibrasyon tablosu ve doğrusal model
+### 5.2 Kalibrasyon tablosu ve doğrusal model
 
 Her key'in her ölçüye etkisi Blender'da bir kez ölçülüp kalibrasyon dosyasına yazılıyor
-(`assets/models/avatar_kadin.calib.json`). Model doğrusal:
+(`assets/models/avatar_<model>.calib.json`, nasıl ölçüldüğü 4.2'de). Model doğrusal:
 
 ```
 olcu = taban[olcu] + Σ etki[key][olcu] × agirlik[key]
 ```
 
-Doğrusallık varsayımı dosyadaki örnek ağırlık kümeleriyle doğrulanıyor: tahmin ile ölçülen
-arasındaki en büyük fark 0,1 cm mertebesinde kalıyor; bu, kayıtlı ölçümlerin 0,1 cm'e
-yuvarlanmış olmasıyla aynı büyüklükte, yani varsayım bu aralıkta tutuyor.
+Doğrusallık varsayımı iki yerde sınandı: kalibrasyonda kullanılmayan 12 karışımda cm
+ölçülerinin ortalama hatası 0,7 cm'nin altında (4.2), ve ölçü doğruluğu testinde (#34) 20 gerçek
+kişi için çözücünün tahmini ile avatarın Blender'da ölçülen değeri arasındaki ortalama fark ölçü
+başına en çok 1,2 cm (kadında kalça); diğer ölçülerde daha küçük (`ml/results/olcu-dogrulugu/rapor.md`).
 
-### 4.3 Yöntem
+### 5.3 Yöntem
 
 Ağırlıklar 0–1 aralığında kalmak koşuluyla `Σ (ulasilan − hedef)²` en küçükleniyor:
-**sınırlı en küçük kareler**, izdüşümlü gradyan (projected gradient) ile çözülüyor. En çok
-beş bilinmeyen ve beş denklem olduğu için küçük bir yineleyici çözüm yetiyor, dış kütüphane
+**sınırlı en küçük kareler**, izdüşümlü gradyan (projected gradient) ile çözülüyor. Yedi
+bilinmeyen ve en çok yedi denklem olduğu için küçük bir yineleyici çözüm yetiyor, dış kütüphane
 gerekmiyor ve hesap tarayıcıda çalışıyor.
+
+Kilo, kol boyu ve iç bacak **isteğe bağlı** ölçüler: kullanıcı bilmiyorsa girmiyor, o ölçü hedefe
+girmiyor ve ilgili key'ler diğer ölçülerden çözülüyor.
 
 Her ölçünün bir önem katsayısı var; boy diğerlerinden yüksek tutuldu, çünkü boy hatası
 görsel olarak en çabuk fark edilen hata.
 
-### 4.4 Kilo kararı
+### 5.4 Kilo kararı
 
 Avatar aynı anda hem çevreleri hem kiloyu tutturamıyor. Ölçüldü: kilo hedefe eklenmediğinde
 normal aralıklarda çevre hatası 0,0 cm'ye iniyor; kilo hedefe eklendiğinde çevre hatası
 0,5–1,5 cm'ye çıkıyor ve kilo yine de 7–14 kg sapıyor. Kıyafet uygunluğu çevrelere bağlı
-olduğu için **arayüz kiloyu hedef olarak vermiyor**. Kilo yine de sözleşmede duruyor:
-kalibrasyon dosyası taşıyor ve çözücü verildiğinde kullanıyor.
+olduğu için kilo zorunlu bir hedef değil: kullanıcı isterse giriyor ve çözücü onu düşük bir önem
+katsayısıyla (0,3) kullanıyor; böylece kilo çevreleri bozmadan yalnızca ince ayar yapıyor.
+Girilmediğinde avatarın kilosu hacminden çıkıyor; ölçü doğruluğu testinde bu kilo gerçek kiloya
+ortalama 2,7–2,8 kg yakın çıktı (Tablo 2).
 
-### 4.5 Sınır durumları
+### 5.5 Sınır durumları
 
 Kullanıcının ölçüsü avatarın kapsadığı aralığın dışındaysa ilgili ağırlık 0 veya 1'e dayanıyor
 ve o key `sinirda` listesine giriyor. Arayüz uyarıyı `sinirda`'ya değil ölçü başına dönen
@@ -225,7 +315,7 @@ ve o key `sinirda` listesine giriyor. Arayüz uyarıyı `sinirda`'ya değil öl�
 
 ---
 
-## 5. Beden uygunluğu
+## 6. Beden uygunluğu
 
 Çözücünün çıktısı uygunluk hesabının girdisi. Ürünün beden tablosundaki ölçüler avatarın
 **ulaştığı** ölçülerle karşılaştırılıyor (kullanıcının yazdığı hedefle değil: kullanıcı
@@ -233,8 +323,11 @@ avatarda ne görüyorsa öneri de ona göre olmalı).
 
 **Birim kuralı:** ürün ölçüleri düz serili genişliktir (ürün masaya serilmişken ölçülen en),
 vücut ölçüleri çevredir. Karşılaştırma `urun_olcusu × 2` ile yapılıyor. `boy`, `kol` ve
-`ic_bacak` uzunluk olduğu için çarpılmıyor; bunların vücutta karşılığı ölçülmediği için
-uygunluk hesabına girmiyor ve kullanıcıya "karşılaştırılamayan" olarak bildiriliyor.
+`ic_bacak` uzunluk olduğu için çarpılmıyor. Ürünün `boy` ve `kol` ölçüsünün vücutta karşılığı
+olmadığı için bunlar kullanıcıya "karşılaştırılamayan" olarak bildiriliyor. `ic_bacak` ise
+kullanıcı iç bacağını girdiyse pantolonda doğrudan karşılaştırılıyor (kısa / uygun / uzun) ama
+bedeni değiştirmiyor, not olarak gösteriliyor: pantolonda bedeni bel ve kalça belirler, uzunluk
+paça ya da boy seçeneğiyle çözülür.
 
 Türe göre bakılan ölçüler: tişört ve gömlekte göğüs; elbisede göğüs, bel, kalça; pantolonda
 bel ve kalça; etekte bel ve kalça.
@@ -252,7 +345,7 @@ anlamına geliyordu.
 
 ---
 
-## 6. Servis ve veri tabanı
+## 7. Servis ve veri tabanı
 
 **Servis.** Yapay zekâ tarafı FastAPI ile ayrı bir servis olarak yazıldı. İlk uç nokta
 `POST /tur`: görsel yüklenir, tür ve güven değeri döner. Model 1 henüz eğitilmediği için
@@ -273,7 +366,7 @@ sütunların anlamlı olduğu değiştiği için tek tek zorunlu kılınmadı.
 
 ---
 
-## 7. Araştırma sorusu ve deneyler
+## 8. Araştırma sorusu ve deneyler
 
 **Araştırma sorusu:** küçük ve hızlı bir model, sanal deneme hattında büyük bir temel modele
 ne kadar yaklaşabilir? Ölçüt yalnızca doğruluk değil; çıkarım süresi ve model boyutu da
@@ -290,10 +383,10 @@ Bundan çıkan deneyler:
 
 ---
 
-## 8. Ölçülebilir sonuçlar
+## 9. Ölçülebilir sonuçlar
 
-> Bu bölüm henüz doldurulamıyor. Aşağıdaki tablolar #33 ve #34 çalıştıktan sonra
-> `ml/results/` altındaki çıktılardan alınacak; buraya elle sayı yazılmayacak.
+> Tablo 1 #33 çalıştıktan sonra `ml/results/` altındaki çıktıdan alınacak; buraya elle sayı
+> yazılmayacak. Tablo 2 #34'ün çıktısından (`ml/results/olcu-dogrulugu/rapor.md`) alındı.
 
 **Tablo 1 — Model 1 ve CLIP kıyası** (ayrılmış test bölümü)
 
@@ -304,16 +397,29 @@ Bundan çıkan deneyler:
 
 Karışıklık matrisi ayrıca verilecek.
 
-**Tablo 2 — Ölçü doğruluğu** (20 ölçü seti)
+**Tablo 2 — Ölçü doğruluğu** (ANSUR II'den 20 gerçek kişi: 10 kadın, 10 erkek)
 
-| Ölçü | Ortalama fark (cm) | En büyük fark (cm) | Eşik |
+Kullanıcı boy, göğüs, bel, kalça, kol boyu ve iç bacağı girmiş; çözücünün bulduğu ağırlıklarla
+avatar kurulup Blender'da ölçüldü. Fark = avatarda ölçülen − girilen. Kilo girilmedi; avatarın
+hacimden hesaplanan kilosu gerçek kiloyla karşılaştırıldı.
+
+| Ölçü | Kadın: ortalama / en büyük | Erkek: ortalama / en büyük | Eşik |
 |---|---|---|---|
-| Boy | — | — | 1 cm |
-| Göğüs | — | — | 1 cm |
-| Bel | — | — | 1 cm |
-| Kalça | — | — | 1 cm |
+| Boy (cm) | 0,0 / 0,2 | 0,1 / 0,3 | 1 cm |
+| Göğüs (cm) | 0,6 / 1,2 | 0,4 / 1,3 | 1 cm |
+| Bel (cm) | **1,0 / 4,2** | 0,7 / 1,4 | 1 cm |
+| Kalça (cm) | **1,2 / 3,9** | 0,9 / 1,6 | 1 cm |
+| Kol boyu (cm) | 0,4 / 0,8 | 0,7 / 3,5 | 1 cm |
+| İç bacak (cm) | 0,4 / 2,0 | 0,7 / 3,4 | 1 cm |
+| Kilo (kg, girilmedi) | 2,8 / 10,2 | 2,7 / 6,9 | 4 kg |
 
-Sınırda kalan setler ayrıca işaretlenecek.
+Ortalamada boy, göğüs, kol ve iç bacak eşiğin altında; kadında bel ve kalça eşikte ya da az
+üstünde. En büyük farklar avatarın aralığının sınırına dayanan uç vücut tiplerinde çıkıyor:
+kadında "elma" (bel kalçaya göre geniş) ve "kısa-dolu" setler, erkekte uzun bacaklı set. Bu
+setlerde çözücünün bir ya da birkaç ağırlığı 0 veya 1'e dayandı; yani hata çözücüden değil,
+avatarın o vücut tipini kapsamamasından geliyor. Yalnızca boy, göğüs, bel ve kalça girildiğinde
+(kol ve iç bacak bilinmeden) çevre sonuçları neredeyse aynı kalıyor. Ayrıntılı tablo ve sınırda
+kalan setlerin listesi `ml/results/olcu-dogrulugu/rapor.md`'de.
 
 ---
 
@@ -321,8 +427,8 @@ Sınırda kalan setler ayrıca işaretlenecek.
 
 - [ ] **Model 4 tanımlanmalı** (bölüm 2.4) — ekip kararı gerekiyor, bu taslakta uydurulmadı
 - [ ] Tablo 1, #33 çalıştıktan sonra `ml/results/` çıktısından doldurulmalı
-- [ ] Tablo 2, #34 çalıştıktan sonra `ml/results/` çıktısından doldurulmalı
-- [ ] Ekip taslağı okumalı (özellikle 3B tarafı: bölüm 1'deki 4. ve 5. adımların anlatımı
-      Tuğçe tarafından doğrulanmalı)
+- [x] Tablo 2, #34'ün `ml/results/` çıktısından dolduruldu
+- [ ] Ekip taslağı okumalı (3B tarafı Tuğçe tarafından 4. bölüm olarak yazıldı; 1. bölümdeki
+      4. ve 5. adımların anlatımı bununla uyumlu)
 - [ ] ANSUR II'nin indirileceği kaynaktaki dağıtım ibaresi birebir teyit edilmeli
 - [ ] Hocaya sunulacak demoyla tutarlılık kontrolü
