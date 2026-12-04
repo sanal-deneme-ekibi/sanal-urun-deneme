@@ -4,10 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/mediapipe-kopyala.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/mediapipe-kopyala.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "predev:telefon": "node scripts/mediapipe-kopyala.mjs",
     "dev:telefon": "vite --host --mode telefon",
     "test": "vitest run",
     "test:izle": "vitest"

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HandLandmarker } from '@mediapipe/tasks-vision'
-import { EL_MODELI, visionDosyalari } from './mediapipe'
-import { kameraAc, kameraHatasi } from './kamera'
+import type { HandLandmarkerResult } from '@mediapipe/tasks-vision'
+import { adresSec, EL_MODELI } from './mediapipe'
+import TakipKamerasi from './TakipKamerasi'
+import type { TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { ekranaCevir, parmakGenisligiMm, yuzukDurusu } from './el'
 import type { ElNoktasi } from './el'
@@ -16,7 +17,7 @@ export const MADENLER: { ad: Maden; etiket: string; renk: string }[] = [
   { ad: 'rose', etiket: 'Rose', renk: '#e7a58c' },
 ]
 
-export type ElDurumu = 'yukleniyor' | 'kamera' | 'araniyor' | 'bulundu' | 'hata'
+export type ElDurumu = TakipDurumu
 
 /** Algılama döngüsü ile 3B sahne arasındaki ortak veri. State yerine ref: her karede React yeniden çizmesin. */
 type SonEl = { noktalar: ElNoktasi[] | null }
@@ -113,126 +114,60 @@ export default function YuzukDeneme({ yon, maden, tasli, durumDegisti, olcuDegis
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const el = useRef<SonEl>({ noktalar: null })
-  const ayna = yon === 'on'
+  const olcu = useRef({ mm: 0, zaman: 0 })
+  const olcuBildir = useRef(olcuDegisti)
+  olcuBildir.current = olcuDegisti
 
-  // Üst bileşen her çizimde yeni fonksiyon verebilir; döngüyü yeniden başlatmamak için ref'te tutuyoruz
-  const geriBildirim = useRef({ durumDegisti, olcuDegisti })
-  geriBildirim.current = { durumDegisti, olcuDegisti }
-
-  const [hazir, setHazir] = useState(false)
-
+  // Kamera değişince ya da sayfadan çıkınca eski el ve ölçü silinsin
   useEffect(() => {
-    let landmarker: HandLandmarker | undefined
-    let akis: MediaStream | undefined
-    let kare = 0
-    let iptal = false
-    let sonDurum: ElDurumu | null = null
-    let mm = 0
-    let sonOlcuZamani = 0
-
-    const bildir = (d: ElDurumu, mesaj?: string) => {
-      if (d === sonDurum && !mesaj) return
-      sonDurum = d
-      geriBildirim.current.durumDegisti(d, mesaj)
-    }
-
-    const kapat = () => {
-      cancelAnimationFrame(kare)
-      akis?.getTracks().forEach((t) => t.stop())
-      landmarker?.close()
-      akis = undefined
-      landmarker = undefined
-    }
-
-    async function baslat() {
-      bildir('yukleniyor')
-      const dosyalar = await visionDosyalari()
-      if (iptal) return
-      landmarker = await HandLandmarker.createFromOptions(dosyalar, {
-        baseOptions: { modelAssetPath: EL_MODELI, delegate: 'GPU' },
-        runningMode: 'VIDEO',
-        numHands: 1,
-        minHandDetectionConfidence: 0.6,
-        minTrackingConfidence: 0.5,
-      })
-      if (iptal) return kapat()
-
-      bildir('kamera')
-      const video = videoRef.current
-      if (!video) return kapat()
-      akis = await kameraAc(video, yon)
-      if (iptal) return kapat()
-      setHazir(true)
-      bildir('araniyor')
-
-      let sonZaman = -1
-      const dongu = () => {
-        if (iptal || !landmarker) return
-        // Aynı video karesini iki kez işleme
-        if (video.currentTime !== sonZaman) {
-          sonZaman = video.currentTime
-          const sonuc = landmarker.detectForVideo(video, performance.now())
-          const n = sonuc.landmarks?.[0]
-          el.current.noktalar = n ?? null
-          if (n) {
-            bildir('bulundu')
-            const dunya = sonuc.worldLandmarks?.[0]
-            if (dunya) {
-              const yeni = parmakGenisligiMm(dunya)
-              mm = mm ? mm + (yeni - mm) * 0.1 : yeni
-            }
-            // Ölçüyü saniyede iki kez göster, her karede değil
-            const simdi = performance.now()
-            if (simdi - sonOlcuZamani > 500) {
-              sonOlcuZamani = simdi
-              geriBildirim.current.olcuDegisti(Math.round(mm * 2) / 2)
-            }
-          } else {
-            bildir('araniyor')
-          }
-        }
-        kare = requestAnimationFrame(dongu)
-      }
-      dongu()
-    }
-
-    baslat().catch((h) => {
-      if (iptal) return
-      // Model aşamasında düştüyse sorun kamera değil, indirme
-      const mesaj = sonDurum === 'yukleniyor'
-        ? 'El takip modeli indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile.'
-        : kameraHatasi(h)
-      bildir('hata', mesaj)
-    })
-
+    const e = el.current
+    const o = olcu.current
     return () => {
-      iptal = true
-      el.current.noktalar = null
-      geriBildirim.current.olcuDegisti(null)
-      setHazir(false)
-      kapat()
+      e.noktalar = null
+      o.mm = 0
+      olcuBildir.current(null)
     }
   }, [yon])
 
+  const isle = (sonuc: HandLandmarkerResult) => {
+    const n = sonuc.landmarks?.[0]
+    el.current.noktalar = n ?? null
+    if (!n) return false
+    const dunya = sonuc.worldLandmarks?.[0]
+    const o = olcu.current
+    if (dunya) {
+      const yeni = parmakGenisligiMm(dunya)
+      o.mm = o.mm ? o.mm + (yeni - o.mm) * 0.1 : yeni
+    }
+    // Ölçüyü saniyede iki kez göster, her karede değil
+    const simdi = performance.now()
+    if (simdi - o.zaman > 500) {
+      o.zaman = simdi
+      olcuBildir.current(Math.round(o.mm * 2) / 2)
+    }
+    return true
+  }
+
   return (
-    <div className="kamera-alan">
-      <video
-        ref={videoRef}
-        playsInline
-        muted
-        style={{ transform: ayna ? 'scaleX(-1)' : undefined, opacity: hazir ? 1 : 0 }}
-      />
-      {/* Ortografik kamera, zoom 1: bir birim = bir ekran pikseli. El noktaları da piksele çevriliyor. */}
-      <Canvas orthographic camera={{ position: [0, 0, 2000], zoom: 1, near: 1, far: 6000 }} gl={{ alpha: true }}>
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[300, 600, 900]} intensity={1.6} />
-        <Environment resolution={64}>
-          <Lightformer intensity={3} position={[0, 2, 3]} scale={[6, 2, 1]} />
-          <Lightformer intensity={1.5} position={[-3, 0, 2]} scale={[2, 4, 1]} color="#ffe9c8" />
-          <Lightformer intensity={1} position={[3, -1, 2]} scale={[2, 4, 1]} color="#c8d4ff" />
-        </Environment>
-        <Yuzuk el={el} video={videoRef} ayna={ayna} maden={maden} tasli={tasli} />
-      </Canvas>
-    </div>
+    <TakipKamerasi
+      yon={yon}
+      videoRef={videoRef}
+      olustur={(dosyalar) =>
+        adresSec(EL_MODELI).then((adres) =>
+          HandLandmarker.createFromOptions(dosyalar, {
+            baseOptions: { modelAssetPath: adres, delegate: 'GPU' },
+            runningMode: 'VIDEO',
+            numHands: 1,
+            minHandDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.5,
+          }),
+        )
+      }
+      isle={isle}
+      durumDegisti={durumDegisti}
+      modelHatasi="El takip modeli indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile."
+    >
+      <Yuzuk el={el} video={videoRef} ayna={yon === 'on'} maden={maden} tasli={tasli} />
+    </TakipKamerasi>
   )
 }

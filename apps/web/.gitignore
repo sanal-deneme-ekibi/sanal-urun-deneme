@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# MediaPipe wasm kopyası (scripts/mediapipe-kopyala.mjs üretir)
+public/mediapipe
