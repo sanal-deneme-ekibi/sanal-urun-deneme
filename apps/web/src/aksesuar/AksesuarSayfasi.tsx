@@ -1,33 +1,55 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import YuzKup from '../yuz/YuzKup'
 import YuzukDeneme, { MADENLER } from './YuzukDeneme'
-import type { ElDurumu, Maden } from './YuzukDeneme'
+import type { Maden } from './YuzukDeneme'
+import GozlukDeneme, { CAMLAR, CERCEVELER } from './GozlukDeneme'
+import type { Cam, Cerceve } from './GozlukDeneme'
+import type { TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 
-type Tur = 'yuzuk' | 'gozluk'
+type Tur = 'gozluk' | 'yuzuk'
 
-const DURUM_YAZISI: Record<ElDurumu, string> = {
-  yukleniyor: 'El takip modeli yükleniyor…',
-  kamera: 'Kamera açılıyor…',
-  araniyor: 'Elini kameraya göster',
-  bulundu: 'El bulundu',
-  hata: 'Başlatılamadı',
+const DURUM_YAZISI: Record<Tur, Record<TakipDurumu, string>> = {
+  gozluk: {
+    yukleniyor: 'Yüz takip modeli yükleniyor…',
+    kamera: 'Kamera açılıyor…',
+    araniyor: 'Yüzünü kameraya göster',
+    bulundu: 'Yüz bulundu',
+    hata: 'Başlatılamadı',
+  },
+  yuzuk: {
+    yukleniyor: 'El takip modeli yükleniyor…',
+    kamera: 'Kamera açılıyor…',
+    araniyor: 'Elini kameraya göster',
+    bulundu: 'El bulundu',
+    hata: 'Başlatılamadı',
+  },
+}
+
+const IPUCU: Record<Tur, string> = {
+  gozluk: 'Kameraya düz bak, yüzün aydınlık olsun. Başını sağa sola çevirerek gözlüğü yandan da görebilirsin.',
+  yuzuk: 'Elinin üstünü kameraya çevir, parmaklarını hafif aç. İyi ışıkta takip daha düzgün olur.',
 }
 
 export default function AksesuarSayfasi() {
   const [parametre, setParametre] = useSearchParams()
-  const tur: Tur = parametre.get('tur') === 'gozluk' ? 'gozluk' : 'yuzuk'
-  const turSec = (t: Tur) => setParametre(t === 'yuzuk' ? {} : { tur: t }, { replace: true })
+  const tur: Tur = parametre.get('tur') === 'yuzuk' ? 'yuzuk' : 'gozluk'
 
   const [yon, setYon] = useState<KameraYonu>('on')
+  const [cerceve, setCerceve] = useState<Cerceve>('siyah')
+  const [cam, setCam] = useState<Cam>('seffaf')
   const [maden, setMaden] = useState<Maden>('altin')
   const [tasli, setTasli] = useState(true)
-  const [durum, setDurum] = useState<ElDurumu>('yukleniyor')
+  const [durum, setDurum] = useState<TakipDurumu>('yukleniyor')
   const [hata, setHata] = useState<string>()
   const [mm, setMm] = useState<number | null>(null)
 
-  const durumDegisti = (d: ElDurumu, mesaj?: string) => {
+  const turSec = (t: Tur) => {
+    setDurum('yukleniyor')
+    setHata(undefined)
+    setParametre(t === 'gozluk' ? {} : { tur: t }, { replace: true })
+  }
+  const durumDegisti = (d: TakipDurumu, mesaj?: string) => {
     setDurum(d)
     setHata(d === 'hata' ? mesaj : undefined)
   }
@@ -36,43 +58,65 @@ export default function AksesuarSayfasi() {
 
   return (
     <div className="duzen">
-      <section className="sahne kamera" aria-label={tur === 'yuzuk' ? 'Yüzük denemesi' : 'Gözlük denemesi'}>
-        {tur === 'yuzuk' ? (
-          <>
-            <YuzukDeneme yon={yon} maden={maden} tasli={tasli} durumDegisti={durumDegisti} olcuDegisti={setMm} />
-            <div className="sahne-cip cam kamera-cip" role="status">
-              <span className="nokta" data-durum={nokta} />
-              {DURUM_YAZISI[durum]}
-            </div>
-            <div className="sahne-araclar">
-              <button type="button" aria-pressed={yon === 'on'} onClick={() => setYon('on')}>Ön kamera</button>
-              <button type="button" aria-pressed={yon === 'arka'} onClick={() => setYon('arka')}>Arka kamera</button>
-            </div>
-          </>
+      <section className="sahne kamera" aria-label={tur === 'gozluk' ? 'Gözlük denemesi' : 'Yüzük denemesi'}>
+        {tur === 'gozluk' ? (
+          <GozlukDeneme key="gozluk" yon={yon} cerceve={cerceve} cam={cam} durumDegisti={durumDegisti} />
         ) : (
-          <YuzKup />
+          <YuzukDeneme key="yuzuk" yon={yon} maden={maden} tasli={tasli} durumDegisti={durumDegisti} olcuDegisti={setMm} />
         )}
+        <div className="sahne-cip cam kamera-cip" role="status">
+          <span className="nokta" data-durum={nokta} />
+          {DURUM_YAZISI[tur][durum]}
+        </div>
+        <div className="sahne-araclar">
+          <button type="button" aria-pressed={yon === 'on'} onClick={() => setYon('on')}>Ön kamera</button>
+          <button type="button" aria-pressed={yon === 'arka'} onClick={() => setYon('arka')}>Arka kamera</button>
+        </div>
       </section>
 
       <aside className="panel cam">
         <div className="panel-ic">
           <div className="panel-baslik">
-            <h1>{tur === 'yuzuk' ? 'Yüzük dene' : 'Gözlük dene'}</h1>
+            <h1>{tur === 'gozluk' ? 'Gözlük dene' : 'Yüzük dene'}</h1>
             <div role="group" aria-label="Aksesuar" className="segment">
-              <button type="button" aria-pressed={tur === 'yuzuk'} onClick={() => turSec('yuzuk')}>Yüzük</button>
               <button type="button" aria-pressed={tur === 'gozluk'} onClick={() => turSec('gozluk')}>Gözlük</button>
+              <button type="button" aria-pressed={tur === 'yuzuk'} onClick={() => turSec('yuzuk')}>Yüzük</button>
             </div>
           </div>
 
-          {tur === 'yuzuk' ? (
-            <>
-              {hata && (
-                <div className="sonuc" data-durum="dar" role="alert">
-                  <span className="sonuc-baslik">Deneme başlatılamadı</span>
-                  <span>{hata}</span>
-                </div>
-              )}
+          {hata && (
+            <div className="sonuc" data-durum="dar" role="alert">
+              <span className="sonuc-baslik">Deneme başlatılamadı</span>
+              <span>{hata}</span>
+            </div>
+          )}
 
+          {tur === 'gozluk' ? (
+            <>
+              <div className="bolum">
+                <span className="etiket">Çerçeve</span>
+                <div role="group" aria-label="Çerçeve" className="segment">
+                  {CERCEVELER.map((c) => (
+                    <button key={c.ad} type="button" aria-pressed={cerceve === c.ad} onClick={() => setCerceve(c.ad)}>
+                      <span className="nokta" style={{ background: c.renk, marginRight: 6, display: 'inline-block' }} />
+                      {c.etiket}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="bolum">
+                <span className="etiket">Cam</span>
+                <div role="group" aria-label="Cam" className="segment">
+                  {CAMLAR.map((c) => (
+                    <button key={c.ad} type="button" aria-pressed={cam === c.ad} onClick={() => setCam(c.ad)}>
+                      {c.etiket}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
               <div className="bolum">
                 <span className="etiket">Maden</span>
                 <div role="group" aria-label="Maden" className="segment">
@@ -84,7 +128,6 @@ export default function AksesuarSayfasi() {
                   ))}
                 </div>
               </div>
-
               <div className="bolum">
                 <span className="etiket">Model</span>
                 <div role="group" aria-label="Model" className="segment">
@@ -92,31 +135,21 @@ export default function AksesuarSayfasi() {
                   <button type="button" aria-pressed={!tasli} onClick={() => setTasli(false)}>Alyans</button>
                 </div>
               </div>
-
               <div className="sonuc" data-durum={mm ? 'uygun' : undefined}>
                 <span className="sonuc-baslik">
                   Parmak genişliği <span className="mono">{mm ? `≈ ${mm.toFixed(1)} mm` : '—'}</span>
                 </span>
-                <span>
-                  Kameradan kabaca tahmin; ölçü olarak kullanma. Yüzük numarası tahmini ilerde eklenecek.
-                </span>
-              </div>
-
-              <div className="bolum" style={{ gap: 6 }}>
-                <span className="etiket">İpucu</span>
-                <span style={{ color: 'var(--metin)', lineHeight: 1.5 }}>
-                  Elinin üstünü kameraya çevir, parmaklarını hafif aç. İyi ışıkta takip daha düzgün olur.
-                  Görüntü cihazından çıkmaz, işlem tarayıcında yapılır.
-                </span>
+                <span>Kameradan kabaca tahmin; ölçü olarak kullanma. Yüzük numarası tahmini ilerde eklenecek.</span>
               </div>
             </>
-          ) : (
-            <div className="bolum">
-              <span style={{ color: 'var(--metin)', lineHeight: 1.5 }}>
-                Yüz takibi çalışıyor; gözlük modeli gelince küp yerine gözlük takılacak.
-              </span>
-            </div>
           )}
+
+          <div className="bolum" style={{ gap: 6 }}>
+            <span className="etiket">İpucu</span>
+            <span style={{ color: 'var(--metin)', lineHeight: 1.5 }}>
+              {IPUCU[tur]} Görüntü cihazından çıkmaz, işlem tarayıcında yapılır.
+            </span>
+          </div>
         </div>
       </aside>
     </div>

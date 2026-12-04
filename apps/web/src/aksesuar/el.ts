@@ -8,8 +8,12 @@
 //
 // Bütün hesap ekran pikselinde yapılır: x sağa, y yukarı, z kameraya doğru (three.js ile aynı).
 
-export type ElNoktasi = { x: number; y: number; z: number }
-export type V3 = [number, number, number]
+import { birim, boy, capraz, duzlemde, fark, nokta, topla } from './ekran'
+import type { Nokta, V3 } from './ekran'
+
+export { ekranaCevir } from './ekran'
+export type { V3 } from './ekran'
+export type ElNoktasi = Nokta
 
 export const YUZUK_PARMAGI = { kok: 13, eklem: 14 } as const
 export const KOMSU_KOKLER = { orta: 9, serce: 17 } as const
@@ -17,37 +21,6 @@ export const KOMSU_KOKLER = { orta: 9, serce: 17 } as const
 export const YUZUK_YERI = 0.38
 /** Komşu parmak kökleri arası uzaklık → parmak genişliği */
 export const GENISLIK_ORANI = 0.82
-
-/**
- * Video ekranda `object-fit: cover` ile gösterildiğinde, videonun 0–1 koordinatını ekran pikseline
- * çevirir (orta nokta 0,0; y yukarı). `ayna`: ön kamerada görüntü aynalanır, x de aynalanmalı.
- */
-export function ekranaCevir(
-  n: ElNoktasi,
-  video: { w: number; h: number },
-  kutu: { w: number; h: number },
-  ayna: boolean,
-): V3 {
-  const olcek = Math.max(kutu.w / video.w, kutu.h / video.h)
-  const gw = video.w * olcek
-  const gh = video.h * olcek
-  const x = (ayna ? 1 - n.x : n.x) * gw - gw / 2
-  const y = gh / 2 - n.y * gh
-  // z, x ile aynı ölçekte ve kameraya yaklaştıkça küçülür
-  const z = -n.z * gw
-  return [x, y, z]
-}
-
-const fark = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-const topla = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
-const nokta = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const capraz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const boy = (a: V3) => Math.hypot(a[0], a[1], a[2])
-const birim = (a: V3): V3 => {
-  const l = boy(a) || 1
-  return [a[0] / l, a[1] / l, a[2] / l]
-}
-const duzlemde = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
 export type YuzukDurusu = {
   /** Yüzüğün merkezi (ekran pikseli) */

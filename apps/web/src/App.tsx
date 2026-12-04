@@ -30,7 +30,7 @@ export default function App() {
             <Route path="/kiyafet/ekle" element={<UrunEkleSayfasi />} />
             <Route path="/aksesuar" element={<AksesuarSayfasi />} />
             {/* Eski adres: yer imleri bozulmasın */}
-            <Route path="/gozluk" element={<Navigate to="/aksesuar?tur=gozluk" replace />} />
+            <Route path="/gozluk" element={<Navigate to="/aksesuar" replace />} />
             <Route
               path="/favori"
               element={<YakindaSayfasi baslik="Favoriler" aciklama="Kaydedilen ürünler burada listelenecek (2. dönem)." />}
