@@ -27,13 +27,26 @@ Beş tür arasında dengeli olmalı, yoksa Model 1 çoğunluk sınıfa kayar.
 
 | Tür | Hedef görsel |
 |---|---|
-| `tisort` | 200–300 |
-| `pantolon` | 200–300 |
-| `gomlek` | 150–250 |
-| `elbise` | 150–250 |
-| `etek` | 100–200 |
+| `tisort` | 60–80 |
+| `pantolon` | 60–80 |
+| `gomlek` | 60–80 |
+| `elbise` | 60–80 |
+| `etek` | 60–80 |
 
 Her tür içinde en az %30'u manken/insan üzerinde, en az %30'u düz (katlanmış veya askıda) olsun. Model ikisini de görmeli.
+
+**Toplama 9 Aralık 2026'da biter.** O gün ne toplandıysa onunla etiketlemeye geçilir
+(10–12 Aralık), ardından eğitim. Tarih kaymaz; eksik kalan tür ikinci dönemde tamamlanır.
+
+> **Hedef neden düşürüldü?** İlk hedef tür başına 100–300'dü (toplam 800–1500). 04.12.2026'da
+> toplamaya başlayınca iki şey ölçüldü: ölçü tablosu yayınlayan ürün oranı yaklaşık yarı yarıya
+> (yani 60 ürün girmek için ~120 sayfa açmak gerekiyor) ve gate 3'e 9 gün kalmıştı. Eski hedef
+> için kişi başı günde ~55 ürün gerekiyordu, bu gerçekçi değildi.
+>
+> Model 1 zaten ImageNet ağırlıklarından başlıyor, sıfırdan öğrenmiyor; 5 sınıf × 70 görselle
+> makul bir temel çizgi çıkar. **Kaliteden değil sayıdan kısıldı:** %30/%30 görünüm dengesi ve
+> her görselin beden tablosu şartı aynen duruyor. Ara raporda bu bir yöntem tercihi olarak
+> anlatılır — küçük ve temiz bir setle temel çizgi kurup ikinci dönemde büyütmek.
 
 ---
 
@@ -326,11 +339,14 @@ Dışa aktarılan dosya: `etiketli/<bolum>/annotations.json`
 Herkes kendi türünün hem görselini hem beden tablosunu toplar; böylece eksik sütun kimde
 kalıyor belli olur.
 
-| Kim | Türler | Hedef |
-|---|---|---|
-| A | `tisort` | 200–300 |
-| B | `pantolon`, `etek` | 300–500 |
-| C | `gomlek`, `elbise` | 300–500 |
+| Kim | Türler | Hedef | Issue |
+|---|---|---|---|
+| A | `tisort`, `pantolon` | 120–160 | #42, #69 |
+| B | `etek` | 60–80 | — |
+| C | `gomlek`, `elbise` | 120–160 | #30 |
+
+Paylaşım 05.12.2026'da güncellendi: `pantolon` B'den A'ya geçti, B'de `etek` kaldı. B'nin payı
+diğerlerinin yarısı; arayüz tarafının yükü bu dönem B'de olduğu için ekip böyle kararlaştırdı.
 
 Bir tür hedefine erken ulaşırsa fazlası en geride kalan türe kaydırılır; haftalık toplantıda
 sayılara bakılır.
