@@ -6,10 +6,16 @@ Kırpma yapılmaz; yakadan kesilen bir tişörtte `yaka_orta` anahtar noktası k
 Bulanıklaştırılmış görsel orijinalinin yerine yazılır. Betiğin kaçırdığı yüzler etiketleme
 sırasında görülürse elle bulanıklaştırılır.
 
+Yüz yalnızca görselin **üst %40'ında** aranır (`--ust-oran`). Sebep: baskılı tişörtlerde
+göğüsteki baskı yüz sanılıp bulanıklaştırılıyordu (#42) ve ürünün tam ortası bozuluyordu.
+Bant dışında kalan adaylar sayılıp dosya adlarıyla listelenir, böylece gerçekten aşağıda
+kalmış bir yüz varsa gözden kaçmaz.
+
 Kullanım:
     python ml/scripts/yuz_bulanik.py ham/ --dene        # ne yapacağını yazar, dosyaya dokunmaz
     python ml/scripts/yuz_bulanik.py ham/               # bulanıklaştırır
     python ml/scripts/yuz_bulanik.py ham/ --yedek eski/ # orijinalleri önce buraya kopyalar
+    python ml/scripts/yuz_bulanik.py ham/ --ust-oran 1  # eski davranış: tüm görselde ara
 """
 
 from __future__ import annotations
@@ -57,11 +63,31 @@ def _bulucu(yol: Path | None = None) -> cv2.CascadeClassifier:
     )
 
 
-def yuzleri_bul(gorsel, bulucu) -> list[tuple[int, int, int, int]]:
+# Yüz yalnızca görselin üst bandında aranır. Baskılı tişörtlerde göğüsteki baskı yüz sanılıp
+# bulanıklaştırılıyordu (#42): ürünün tam ortası bozuluyor ve bu Model 2 için en değerli piksel.
+# Giyim fotoğraflarında yüz hemen her zaman üst %40'ta; boydan çekimde %20'nin bile üstünde.
+# Kaçan yüz zaten etiketleme sırasında elle düzeltiliyor (protokol bölüm 2), ama bozulan ürün
+# fark edilmiyor — bu yüzden takas bilerek "kaçırmak, bozmaktan iyidir" yönünde yapıldı.
+UST_ORAN = 0.4
+
+
+def bandda_mi(kutu: tuple[int, int, int, int], yukseklik: int, ust_oran: float) -> bool:
+    """Kutunun merkezi görselin üst bandına düşüyor mu. Merkez kullanılır ki sınıra oturan
+    bir yüz kıl payı dışarıda kalmasın."""
+    _, y, _, y_boy = kutu
+    return (y + y_boy / 2) <= yukseklik * ust_oran
+
+
+def yuzleri_bul(gorsel, bulucu, ust_oran: float = UST_ORAN):
+    """(kabul edilen kutular, bant dışında kaldığı için elenen kutular) döndürür."""
     gri = cv2.cvtColor(gorsel, cv2.COLOR_BGR2GRAY)
     gri = cv2.equalizeHist(gri)
     # minSize: ürün üzerindeki küçük desenleri yüz sanmasın diye.
-    return [tuple(map(int, k)) for k in bulucu.detectMultiScale(gri, 1.1, 6, minSize=(40, 40))]
+    hepsi = [tuple(map(int, k)) for k in bulucu.detectMultiScale(gri, 1.1, 6, minSize=(40, 40))]
+    yukseklik = gorsel.shape[0]
+    kabul = [k for k in hepsi if bandda_mi(k, yukseklik, ust_oran)]
+    elenen = [k for k in hepsi if not bandda_mi(k, yukseklik, ust_oran)]
+    return kabul, elenen
 
 
 def bulaniklastir(gorsel, kutular) -> None:
@@ -84,7 +110,14 @@ def main() -> int:
     ayrıştırıcı.add_argument("--dene", action="store_true", help="dosyaya dokunmadan ne yapacağını yaz")
     ayrıştırıcı.add_argument("--yedek", type=Path, help="orijinalleri önce bu klasöre kopyala")
     ayrıştırıcı.add_argument("--kaskad", type=Path, help=f"{KASKAD_ADI} dosyasının yolu (bulunamazsa)")
+    ayrıştırıcı.add_argument(
+        "--ust-oran", type=float, default=UST_ORAN, dest="ust_oran",
+        help=f"yüz görselin üst bu oranında aranır (varsayılan {UST_ORAN}); 1.0 = tüm görsel",
+    )
     args = ayrıştırıcı.parse_args()
+
+    if not 0 < args.ust_oran <= 1:
+        sys.exit("--ust-oran 0 ile 1 arasında olmalı")
 
     if not args.kok.is_dir():
         sys.exit(f"Klasör yok: {args.kok}")
@@ -96,13 +129,16 @@ def main() -> int:
         return 0
 
     bulunan = degisen = okunamayan = 0
+    elenen_dosyalar: list[tuple[str, int]] = []
     for yol in gorseller:
         gorsel = cv2.imread(str(yol))
         if gorsel is None:
             print(f"  okunamadı: {yol}")
             okunamayan += 1
             continue
-        kutular = yuzleri_bul(gorsel, bulucu)
+        kutular, elenen = yuzleri_bul(gorsel, bulucu, args.ust_oran)
+        if elenen:
+            elenen_dosyalar.append((str(yol.relative_to(args.kok)), len(elenen)))
         if not kutular:
             continue
         bulunan += len(kutular)
@@ -121,6 +157,15 @@ def main() -> int:
         f"\n{len(gorseller)} görsel tarandı, {bulunan} yüz bulundu, "
         f"{degisen} dosya değiştirildi, {okunamayan} dosya okunamadı."
     )
+    if elenen_dosyalar:
+        toplam = sum(a for _, a in elenen_dosyalar)
+        print(
+            f"\nÜst %{args.ust_oran * 100:.0f} dışında kaldığı için {toplam} aday elendi "
+            f"({len(elenen_dosyalar)} görselde). Bunlar genelde ürün üzerindeki baskıdır, ama "
+            "gerçekten aşağıda kalmış bir yüz de olabilir; bu görselleri bir kez gözden geçirin:"
+        )
+        for ad, adet in elenen_dosyalar:
+            print(f"  {ad}: {adet} aday")
     if args.dene:
         print("--dene açıktı, hiçbir dosya değiştirilmedi.")
     return 0
