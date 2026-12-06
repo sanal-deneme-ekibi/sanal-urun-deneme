@@ -50,6 +50,10 @@ Her tür içinde en az %30'u manken/insan üzerinde, en az %30'u düz (katlanmı
 - Filigranlı (watermark) görseller
 - Aynı ürünün farklı açılardan 2'den fazla fotoğrafı (set şişer, çeşitlilik artmaz)
 - 5 tür dışındaki ürünler (ayakkabı, çanta, mont, iç giyim)
+- **Yapay zekâ ile üretilmiş görseller.** Bazı siteler ürün kartına "YAPAY ZEKÂ DESTEKLİ
+  GÖRSEL" gibi bir etiket koyuyor (04.12.2026'da Koton'da görüldü). Modelimiz gerçek
+  fotoğrafları tanıyacak; üretilmiş görsellerle eğitmek seti bozar. Etiketi olan ürün alınmaz.
+- **Beden tablosu ürünün değil vücudun ölçüsünü veren ürünler** (aşağıya bakın)
 
 ### İnsan yüzü
 
@@ -138,7 +142,35 @@ kenaradır. Vücut ölçüleri (`measurements` tablosu) ise çevredir. Uygunluk 
 çarpılmaz.
 
 Ürün sayfası çevre veriyorsa (bazı siteler verir) ikiye bölünüp düz genişliğe çevrilir ve
-`kaynak.csv`'ye not düşülür.
+`kaynak.csv`'ye not düşülür. `topla.py`'de bunun için `cevre` sütunu var: `evet` yazılırsa
+betik ikiye böler.
+
+### Tablo ürünü mü, giyeni mi ölçüyor?
+
+Toplamaya başlamadan önce **her üründe** bu kontrol edilir. Üç durum var, ikisi kullanılabilir:
+
+| Durum | Nasıl anlaşılır | Ne yapılır |
+|---|---|---|
+| **Ürünün düz serili ölçüsü** | Kadın M üst için göğüs ~50–65 cm | Doğrudan yazılır, `cevre` boş |
+| **Ürünün çevre ölçüsü** | Kadın M üst için göğüs ~100–120 cm | `cevre` sütununa `evet` |
+| **Giyenin vücut ölçüsü** | Tablo "göğüs / bel / basen" der, sayfada "mağazanın beden ölçüleri, ürünün tam boyutları değildir" benzeri bir not vardır | **Ürün alınmaz** |
+
+Üçüncüsü en tehlikelisi: vücut ölçüsünü ikiye bölmek hata vermez, sadece saçma bir sayı
+üretir ve veri sete sessizce girer. Ayırt etmenin pratik yolu, tablonun **ürüne mi bedene mi**
+ait olduğunu söyleyen nota bakmaktır.
+
+Siteye göre durum (04.12.2026 itibarıyla, değişebilir):
+
+- **DeFacto** — ürün sayfasında "ÖLÇÜLER" → "**ÜRÜN BİLGİLERİ**" sekmesi ürünün kendi
+  ölçülerini beden beden veriyor (Göğüs, Önden Uzunluk, Kol Uzunluğu, Sırt Genişliği, Kol
+  Genişliği). Kullanılır. Ama her üründe bu sekme yok — yoksa ürün atlanır. "MODEL BİLGİLERİ"
+  sekmesi mankenin ölçüleridir, işimize yaramaz.
+- **Koton** — beden tablosu vücut ölçüsü veriyor ve sayfada açıkça "Standart bedenler, Koton
+  mağazasının beden ölçülerini yansıtır, ürünün tam boyutlarını değildir" yazıyor.
+  **Kullanılmaz.**
+
+Sütun eşlemesi (DeFacto örneği): `en_cm` ← Göğüs, `boy_cm` ← Önden Uzunluk,
+`kol_cm` ← Kol Uzunluğu. "Sırt Genişliği" `en_cm` değildir, karıştırılmamalı.
 
 ---
 
