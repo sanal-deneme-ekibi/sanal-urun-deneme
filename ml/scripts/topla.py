@@ -40,7 +40,8 @@ except ImportError:  # pragma: no cover
 from bol import urun_anahtari  # aynı ürünün fotoğraflarını bol.py ile aynı kuralla eşleştirmek için
 
 TURLER = ("tisort", "pantolon", "gomlek", "elbise", "etek")
-HEDEF = {"tisort": (200, 300), "pantolon": (200, 300), "gomlek": (150, 250), "elbise": (150, 250), "etek": (100, 200)}
+# Hedefler 05.12.2026'da tür başına 60–80'e çekildi; gerekçe ml/veri-protokolu.md bölüm 1'de.
+HEDEF = {"tisort": (60, 80), "pantolon": (60, 80), "gomlek": (60, 80), "elbise": (60, 80), "etek": (60, 80)}
 GORUNUMLER = ("duz", "manken", "insan")
 EN_KUCUK_PX = 400
 URUN_BASINA_EN_COK = 2  # aynı üründen en çok 2 fotoğraf
