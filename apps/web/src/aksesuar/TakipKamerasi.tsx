@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
-import { visionDosyalari } from './mediapipe'
 import { kameraAc, kameraHatasi } from './kamera'
 import type { KameraYonu } from './kamera'
 
@@ -17,13 +16,14 @@ export type Takipci<S> = {
 /**
  * Kamera + MediaPipe döngüsü + kameranın üstünde şeffaf 3B sahne. Yüzük ve gözlük bunu kullanır.
  *
- * - `olustur`: modeli yükler (FaceLandmarker / HandLandmarker)
+ * - `olustur`: modeli verir (FaceLandmarker / HandLandmarker). Model paylaşılır ve sayfa açıkken
+ *   bellekte kalır; burada kapatılmaz, yalnızca kamera kapatılır.
  * - `isle`: her yeni video karesinin sonucu; bir şey bulunduysa true döner
  * - `children`: 3B sahnenin içeriği. Ortografik kamera, zoom 1: bir birim = bir ekran pikseli.
  */
 export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, modelHatasi, children, videoRef }: {
   yon: KameraYonu
-  olustur: (dosyalar: Awaited<ReturnType<typeof visionDosyalari>>) => Promise<Takipci<S>>
+  olustur: () => Promise<Takipci<S>>
   isle: (sonuc: S) => boolean
   durumDegisti: (d: TakipDurumu, mesaj?: string) => void
   modelHatasi: string
@@ -51,16 +51,13 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
     const kapat = () => {
       cancelAnimationFrame(kare)
       akis?.getTracks().forEach((t) => t.stop())
-      takipci?.close()
       akis = undefined
       takipci = undefined
     }
 
     async function baslat() {
       bildir('yukleniyor')
-      const dosyalar = await visionDosyalari()
-      if (iptal) return
-      takipci = await geri.current.olustur(dosyalar)
+      takipci = await geri.current.olustur()
       if (iptal) return kapat()
 
       bildir('kamera')
