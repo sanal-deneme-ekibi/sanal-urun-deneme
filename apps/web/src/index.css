@@ -912,6 +912,11 @@ details.acilir[open] > summary::after {
   padding: 14px 72px 0;
 }
 
+/* Telefonda üstteki ince şerit: marka (tanıtıma dönüş) + tema. Geniş ekranda gizli, orada menüde. */
+.ust-serit {
+  display: none;
+}
+
 /* Panelin altına yapışan eylem alanı (Ürün ekle → Avatarda dene) */
 .panel-alt {
   position: sticky;
@@ -923,10 +928,12 @@ details.acilir[open] > summary::after {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: var(--cam-guclu);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  /* Opak: panel zaten cam olduğu için iç içe bulanıklık Chrome'da çalışmıyor, alttaki tablo
+     düğmenin arkasından okunuyordu */
+  background: var(--zemin-orta);
+  box-shadow: 0 -10px 24px -12px rgba(0, 0, 0, 0.45);
   border-top: 1px solid var(--cizgi);
+  z-index: 2;
 }
 
 /* --- Telefon --- */
@@ -1115,6 +1122,21 @@ details.acilir[open] > summary::after {
     top: auto;
     bottom: 22px;
     left: max(22px, env(safe-area-inset-left, 0px));
+  }
+  .ust-serit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .ust-serit .marka {
+    font-size: 15px;
+    gap: 8px;
+  }
+  .ust-serit .ikon-dugme {
+    width: 40px;
+    height: 40px;
   }
 }
 
