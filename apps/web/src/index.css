@@ -1138,6 +1138,24 @@ details.acilir[open] > summary::after {
     width: 40px;
     height: 40px;
   }
+  /* Ürün ekle alt alanı telefonda ince: düğme ve "Ürünü kaldır" tek satırda */
+  .panel-alt {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+  .panel-alt .dugme {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 16px;
+    box-shadow: none;
+  }
+  .panel-alt small {
+    flex-basis: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

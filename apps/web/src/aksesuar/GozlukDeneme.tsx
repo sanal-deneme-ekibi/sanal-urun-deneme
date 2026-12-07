@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { FaceLandmarker } from '@mediapipe/tasks-vision'
 import type { FaceLandmarkerResult, NormalizedLandmark } from '@mediapipe/tasks-vision'
-import { adresSec, YUZ_MODELI } from './mediapipe'
+import { yuzTakipcisi } from './mediapipe'
 import TakipKamerasi from './TakipKamerasi'
 import type { TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
@@ -166,15 +165,7 @@ export default function GozlukDeneme({ yon, cerceve, cam, durumDegisti }: {
     <TakipKamerasi
       yon={yon}
       videoRef={videoRef}
-      olustur={(dosyalar) =>
-        adresSec(YUZ_MODELI).then((adres) =>
-          FaceLandmarker.createFromOptions(dosyalar, {
-            baseOptions: { modelAssetPath: adres, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numFaces: 1,
-          }),
-        )
-      }
+      olustur={yuzTakipcisi}
       isle={isle}
       durumDegisti={durumDegisti}
       modelHatasi="Yüz takip modeli indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile."

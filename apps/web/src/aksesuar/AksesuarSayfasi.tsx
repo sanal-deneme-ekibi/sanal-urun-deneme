@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import YuzukDeneme, { MADENLER } from './YuzukDeneme'
 import type { Maden } from './YuzukDeneme'
@@ -6,6 +6,7 @@ import GozlukDeneme, { CAMLAR, CERCEVELER } from './GozlukDeneme'
 import type { Cam, Cerceve } from './GozlukDeneme'
 import type { TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
+import { elTakipcisi, yuzTakipcisi } from './mediapipe'
 
 type Tur = 'gozluk' | 'yuzuk'
 
@@ -53,6 +54,14 @@ export default function AksesuarSayfasi() {
     setDurum(d)
     setHata(d === 'hata' ? mesaj : undefined)
   }
+
+  // Açık olan deneme hazır olunca diğer modeli de arka planda kur: Gözlük ↔ Yüzük geçişi beklemesin
+  useEffect(() => {
+    if (durum !== 'bulundu' && durum !== 'araniyor') return
+    const diger = tur === 'gozluk' ? elTakipcisi : yuzTakipcisi
+    const t = setTimeout(() => void diger().catch(() => {}), 1500)
+    return () => clearTimeout(t)
+  }, [durum, tur])
 
   const nokta = durum === 'bulundu' ? 'uygun' : durum === 'hata' ? 'dar' : 'bol'
 

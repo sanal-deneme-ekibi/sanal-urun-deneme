@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { HandLandmarker } from '@mediapipe/tasks-vision'
 import type { HandLandmarkerResult } from '@mediapipe/tasks-vision'
-import { adresSec, EL_MODELI } from './mediapipe'
+import { elTakipcisi } from './mediapipe'
 import TakipKamerasi from './TakipKamerasi'
 import type { TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
@@ -152,17 +151,7 @@ export default function YuzukDeneme({ yon, maden, tasli, durumDegisti, olcuDegis
     <TakipKamerasi
       yon={yon}
       videoRef={videoRef}
-      olustur={(dosyalar) =>
-        adresSec(EL_MODELI).then((adres) =>
-          HandLandmarker.createFromOptions(dosyalar, {
-            baseOptions: { modelAssetPath: adres, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numHands: 1,
-            minHandDetectionConfidence: 0.6,
-            minTrackingConfidence: 0.5,
-          }),
-        )
-      }
+      olustur={elTakipcisi}
       isle={isle}
       durumDegisti={durumDegisti}
       modelHatasi="El takip modeli indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile."
