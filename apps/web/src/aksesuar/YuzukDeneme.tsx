@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
+import type { RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { HandLandmarkerResult } from '@mediapipe/tasks-vision'
 import { elTakipcisi } from './mediapipe'
 import TakipKamerasi from './TakipKamerasi'
-import type { TakipDurumu } from './TakipKamerasi'
+import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { ekranaCevir, parmakGenisligiMm, yuzukDurusu } from './el'
 import type { ElNoktasi } from './el'
@@ -104,12 +105,13 @@ function Yuzuk({ el, video, ayna, maden, tasli }: {
 
 // ---------- Sayfa parçası ----------
 
-export default function YuzukDeneme({ yon, maden, tasli, durumDegisti, olcuDegisti }: {
+export default function YuzukDeneme({ fotoRef, yon, maden, tasli, durumDegisti, olcuDegisti }: {
   yon: KameraYonu
   maden: Maden
   tasli: boolean
   durumDegisti: (d: ElDurumu, mesaj?: string) => void
   olcuDegisti: (mm: number | null) => void
+  fotoRef?: RefObject<FotoCek | null>
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const el = useRef<SonEl>({ noktalar: null })
@@ -151,6 +153,7 @@ export default function YuzukDeneme({ yon, maden, tasli, durumDegisti, olcuDegis
     <TakipKamerasi
       yon={yon}
       videoRef={videoRef}
+      fotoRef={fotoRef}
       olustur={elTakipcisi}
       isle={isle}
       durumDegisti={durumDegisti}

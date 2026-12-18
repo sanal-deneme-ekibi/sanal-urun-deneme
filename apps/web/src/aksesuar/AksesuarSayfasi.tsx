@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import YuzukDeneme, { MADENLER } from './YuzukDeneme'
 import type { Maden } from './YuzukDeneme'
 import GozlukDeneme, { CAMLAR, CERCEVELER } from './GozlukDeneme'
 import type { Cam, Cerceve } from './GozlukDeneme'
-import type { TakipDurumu } from './TakipKamerasi'
+import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { elTakipcisi, yuzTakipcisi } from './mediapipe'
+import { fotoDosyaAdi, fotoKaydet } from '../bilesenler/foto'
 
 type Tur = 'gozluk' | 'yuzuk'
 
@@ -44,6 +45,34 @@ export default function AksesuarSayfasi() {
   const [durum, setDurum] = useState<TakipDurumu>('yukleniyor')
   const [hata, setHata] = useState<string>()
   const [mm, setMm] = useState<number | null>(null)
+  const fotoRef = useRef<FotoCek | null>(null)
+  const [fotoMesaj, setFotoMesaj] = useState<string>()
+  const [cekiliyor, setCekiliyor] = useState(false)
+
+  // Mesaj birkaç saniye sonra kaybolsun
+  useEffect(() => {
+    if (!fotoMesaj) return
+    const t = setTimeout(() => setFotoMesaj(undefined), 2500)
+    return () => clearTimeout(t)
+  }, [fotoMesaj])
+
+  const fotoCek = async () => {
+    const cek = fotoRef.current
+    if (!cek || cekiliyor) return
+    setCekiliyor(true)
+    try {
+      const blob = await cek()
+      if (!blob) return setFotoMesaj('Fotoğraf çekilemedi')
+      const sonuc = await fotoKaydet(blob, fotoDosyaAdi(tur))
+      if (sonuc === 'indirildi') setFotoMesaj('Fotoğraf cihazına indirildi')
+      else if (sonuc === 'paylasildi') setFotoMesaj('Fotoğraf paylaşıldı')
+    } catch {
+      setFotoMesaj('Fotoğraf çekilemedi')
+    } finally {
+      setCekiliyor(false)
+    }
+  }
+  const kameraAcik = durum === 'araniyor' || durum === 'bulundu'
 
   const turSec = (t: Tur) => {
     setDurum('yukleniyor')
@@ -69,18 +98,28 @@ export default function AksesuarSayfasi() {
     <div className="duzen">
       <section className="sahne kamera" aria-label={tur === 'gozluk' ? 'Gözlük denemesi' : 'Yüzük denemesi'}>
         {tur === 'gozluk' ? (
-          <GozlukDeneme key="gozluk" yon={yon} cerceve={cerceve} cam={cam} durumDegisti={durumDegisti} />
+          <GozlukDeneme key="gozluk" fotoRef={fotoRef} yon={yon} cerceve={cerceve} cam={cam} durumDegisti={durumDegisti} />
         ) : (
-          <YuzukDeneme key="yuzuk" yon={yon} maden={maden} tasli={tasli} durumDegisti={durumDegisti} olcuDegisti={setMm} />
+          <YuzukDeneme key="yuzuk" fotoRef={fotoRef} yon={yon} maden={maden} tasli={tasli} durumDegisti={durumDegisti} olcuDegisti={setMm} />
         )}
         <div className="sahne-cip cam kamera-cip" role="status">
           <span className="nokta" data-durum={nokta} />
-          {DURUM_YAZISI[tur][durum]}
+          {fotoMesaj ?? DURUM_YAZISI[tur][durum]}
         </div>
         <div className="sahne-araclar">
           <button type="button" aria-pressed={yon === 'on'} onClick={() => setYon('on')}>Ön kamera</button>
           <button type="button" aria-pressed={yon === 'arka'} onClick={() => setYon('arka')}>Arka kamera</button>
         </div>
+        <button
+          type="button"
+          className="foto-dugme"
+          onClick={fotoCek}
+          disabled={!kameraAcik || cekiliyor}
+          aria-label="Fotoğraf çek"
+          title="Fotoğraf çek: yalnızca senin cihazına kaydedilir"
+        >
+          <span aria-hidden="true" />
+        </button>
       </section>
 
       <aside className="panel cam">
@@ -156,7 +195,7 @@ export default function AksesuarSayfasi() {
           <div className="bolum" style={{ gap: 6 }}>
             <span className="etiket">İpucu</span>
             <span style={{ color: 'var(--metin)', lineHeight: 1.5 }}>
-              {IPUCU[tur]} Görüntü cihazından çıkmaz, işlem tarayıcında yapılır.
+              {IPUCU[tur]} Görüntü cihazından çıkmaz, işlem tarayıcında yapılır. Fotoğraf çekersen yalnızca senin cihazına kaydedilir.
             </span>
           </div>
         </div>
