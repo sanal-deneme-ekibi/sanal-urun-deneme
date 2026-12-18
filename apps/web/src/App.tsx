@@ -8,6 +8,7 @@ import DenemeSayfasi from './kiyafet/DenemeSayfasi'
 import { OlcuSaglayici } from './olcu/OlcuBaglami'
 import { UrunSaglayici } from './urun/UrunBaglami'
 import UrunEkleSayfasi from './urun/UrunEkleSayfasi'
+import DenemelerimSayfasi from './denemeler/DenemelerimSayfasi'
 
 // İlk girişte tanıtım; "Başla"ya basmış kullanıcı doğrudan Ölçülerim'e gider (tanıtım markadan açılır)
 function Baslangic() {
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/kiyafet" element={<DenemeSayfasi />} />
             <Route path="/kiyafet/ekle" element={<UrunEkleSayfasi />} />
             <Route path="/aksesuar" element={<AksesuarSayfasi />} />
+            <Route path="/denemelerim" element={<DenemelerimSayfasi />} />
             {/* Eski adres: yer imleri bozulmasın */}
             <Route path="/gozluk" element={<Navigate to="/aksesuar" replace />} />
             <Route

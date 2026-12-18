@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import YuzukDeneme, { MADENLER } from './YuzukDeneme'
 import type { Maden } from './YuzukDeneme'
@@ -7,7 +8,9 @@ import type { Cam, Cerceve } from './GozlukDeneme'
 import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { elTakipcisi, yuzTakipcisi } from './mediapipe'
-import { fotoDosyaAdi, fotoKaydet } from '../bilesenler/foto'
+import { Link } from 'react-router'
+import { dokunmatik, fotoDosyaAdi, fotoKaydet, kaydetYazisi } from '../bilesenler/foto'
+import { denemeEkle, depoHatasi, depoVarMi } from '../denemeler/depo'
 
 type Tur = 'gozluk' | 'yuzuk'
 
@@ -26,6 +29,22 @@ const DURUM_YAZISI: Record<Tur, Record<TakipDurumu, string>> = {
     bulundu: 'El bulundu',
     hata: 'Başlatılamadı',
   },
+}
+
+const simge = (yol: ReactNode) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    {yol}
+  </svg>
+)
+const SIMGE = {
+  denemeler: simge(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></>),
+  indir: simge(<><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></>),
+  tamam: simge(<path d="m5 12.5 4.5 4.5L19 7.5" />),
+  kilit: (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ verticalAlign: '-1px' }}>
+      <rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  ),
 }
 
 const IPUCU: Record<Tur, string> = {
@@ -56,6 +75,28 @@ export default function AksesuarSayfasi() {
     return () => clearTimeout(t)
   }, [fotoMesaj])
 
+  // Çekilen fotoğraf: önizlemede bekler, kullanıcı ne yapacağını seçer
+  const [cekilen, setCekilen] = useState<{ blob: Blob; adres: string; tur: Tur; ayrinti: string } | null>(null)
+  const [eklendi, setEklendi] = useState(false)
+
+  const ayrinti =
+    tur === 'gozluk'
+      ? `${CERCEVELER.find((c) => c.ad === cerceve)?.etiket ?? ''} çerçeve · ${CAMLAR.find((c) => c.ad === cam)?.etiket ?? ''} cam`
+      : `${MADENLER.find((m) => m.ad === maden)?.etiket ?? ''} · ${tasli ? 'Tek taş' : 'Alyans'}`
+
+  const onizlemeKapat = () => {
+    if (cekilen) URL.revokeObjectURL(cekilen.adres)
+    setCekilen(null)
+  }
+  // Sayfadan çıkılırsa önizlemenin resim adresi bellekte kalmasın
+  useEffect(() => () => { if (cekilen) URL.revokeObjectURL(cekilen.adres) }, [cekilen])
+  useEffect(() => {
+    if (!cekilen) return
+    const tus = (e: KeyboardEvent) => e.key === 'Escape' && onizlemeKapat()
+    addEventListener('keydown', tus)
+    return () => removeEventListener('keydown', tus)
+  })
+
   const fotoCek = async () => {
     const cek = fotoRef.current
     if (!cek || cekiliyor) return
@@ -63,15 +104,34 @@ export default function AksesuarSayfasi() {
     try {
       const blob = await cek()
       if (!blob) return setFotoMesaj('Fotoğraf çekilemedi')
-      const sonuc = await fotoKaydet(blob, fotoDosyaAdi(tur))
-      if (sonuc === 'indirildi') setFotoMesaj('Fotoğraf cihazına indirildi')
-      else if (sonuc === 'paylasildi') setFotoMesaj('Fotoğraf paylaşıldı')
+      setEklendi(false)
+      setCekilen({ blob, adres: URL.createObjectURL(blob), tur, ayrinti })
     } catch {
       setFotoMesaj('Fotoğraf çekilemedi')
     } finally {
       setCekiliyor(false)
     }
   }
+
+  const cihazaKaydet = async () => {
+    if (!cekilen) return
+    const sonuc = await fotoKaydet(cekilen.blob, fotoDosyaAdi(cekilen.tur))
+    if (sonuc === 'iptal') return
+    setFotoMesaj(sonuc === 'paylasildi' ? 'Fotoğraf paylaşıldı' : 'Fotoğraf cihazına indirildi')
+    onizlemeKapat()
+  }
+
+  const denemelereEkle = async () => {
+    if (!cekilen) return
+    try {
+      await denemeEkle({ tur: cekilen.tur, ayrinti: cekilen.ayrinti, foto: cekilen.blob })
+      setEklendi(true)
+    } catch (h) {
+      setFotoMesaj(depoHatasi(h))
+      onizlemeKapat()
+    }
+  }
+
   const kameraAcik = durum === 'araniyor' || durum === 'bulundu'
 
   const turSec = (t: Tur) => {
@@ -110,13 +170,63 @@ export default function AksesuarSayfasi() {
           <button type="button" aria-pressed={yon === 'on'} onClick={() => setYon('on')}>Ön kamera</button>
           <button type="button" aria-pressed={yon === 'arka'} onClick={() => setYon('arka')}>Arka kamera</button>
         </div>
+        {cekilen && (
+          <div className="foto-onizleme" role="dialog" aria-modal="true" aria-label="Çekilen fotoğraf">
+            <div className="foto-onizleme-kart">
+              <img src={cekilen.adres} alt={`Çekilen ${cekilen.tur === 'gozluk' ? 'gözlük' : 'yüzük'} denemesi`} />
+              <div className="foto-onizleme-icerik">
+                <div>
+                  <span className="etiket">{cekilen.tur === 'gozluk' ? 'Gözlük' : 'Yüzük'} denemen</span>
+                  <h2 className="foto-onizleme-baslik">{cekilen.ayrinti}</h2>
+                </div>
+
+                <div className="secimler">
+                  {depoVarMi() &&
+                    (eklendi ? (
+                      <Link to="/denemelerim" className="secim" data-durum="tamam">
+                        <span className="secim-simge" aria-hidden="true">{SIMGE.tamam}</span>
+                        <span className="secim-yazi">
+                          <b>Denemelerine eklendi</b>
+                          <small>Denemelerim'de gör →</small>
+                        </span>
+                      </Link>
+                    ) : (
+                      <button type="button" className="secim" onClick={denemelereEkle}>
+                        <span className="secim-simge" aria-hidden="true">{SIMGE.denemeler}</span>
+                        <span className="secim-yazi">
+                          <b>Denemelerime ekle</b>
+                          <small>Uygulamada, bu cihazda saklanır</small>
+                        </span>
+                      </button>
+                    ))}
+                  <button type="button" className="secim" onClick={cihazaKaydet}>
+                    <span className="secim-simge" aria-hidden="true">{SIMGE.indir}</span>
+                    <span className="secim-yazi">
+                      <b>{kaydetYazisi()}</b>
+                      <small>{dokunmatik() ? 'Fotoğraflarına ya da başka bir uygulamaya' : 'İndirilenler klasörüne'}</small>
+                    </span>
+                  </button>
+                </div>
+
+                <div className="foto-onizleme-alt">
+                  <small>
+                    <span aria-hidden="true">{SIMGE.kilit}</span> Fotoğraf hiçbir yere yüklenmez.
+                  </small>
+                  <button type="button" className="dugme-metin" onClick={onizlemeKapat}>
+                    {eklendi ? 'Denemeye dön' : 'Vazgeç'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         <button
           type="button"
           className="foto-dugme"
           onClick={fotoCek}
-          disabled={!kameraAcik || cekiliyor}
+          disabled={!kameraAcik || cekiliyor || !!cekilen}
           aria-label="Fotoğraf çek"
-          title="Fotoğraf çek: yalnızca senin cihazına kaydedilir"
+          title="Fotoğraf çek: yalnızca senin cihazında saklanır"
         >
           <span aria-hidden="true" />
         </button>
@@ -195,7 +305,7 @@ export default function AksesuarSayfasi() {
           <div className="bolum" style={{ gap: 6 }}>
             <span className="etiket">İpucu</span>
             <span style={{ color: 'var(--metin)', lineHeight: 1.5 }}>
-              {IPUCU[tur]} Görüntü cihazından çıkmaz, işlem tarayıcında yapılır. Fotoğraf çekersen yalnızca senin cihazına kaydedilir.
+              {IPUCU[tur]} Görüntü cihazından çıkmaz, işlem tarayıcında yapılır. Fotoğraf çekersen yalnızca senin cihazında saklanır.
             </span>
           </div>
         </div>
