@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
+import type { RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { FaceLandmarkerResult, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { yuzTakipcisi } from './mediapipe'
 import TakipKamerasi from './TakipKamerasi'
-import type { TakipDurumu } from './TakipKamerasi'
+import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { ekranaCevir } from './ekran'
 import { gozlukDurusu } from './yuz'
@@ -139,11 +140,12 @@ function Gozluk({ yuz, video, ayna, cerceve, cam }: {
   )
 }
 
-export default function GozlukDeneme({ yon, cerceve, cam, durumDegisti }: {
+export default function GozlukDeneme({ fotoRef, yon, cerceve, cam, durumDegisti }: {
   yon: KameraYonu
   cerceve: Cerceve
   cam: Cam
   durumDegisti: (d: TakipDurumu, mesaj?: string) => void
+  fotoRef?: RefObject<FotoCek | null>
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const yuz = useRef<{ noktalar: NormalizedLandmark[] | null }>({ noktalar: null })
@@ -165,6 +167,7 @@ export default function GozlukDeneme({ yon, cerceve, cam, durumDegisti }: {
     <TakipKamerasi
       yon={yon}
       videoRef={videoRef}
+      fotoRef={fotoRef}
       olustur={yuzTakipcisi}
       isle={isle}
       durumDegisti={durumDegisti}

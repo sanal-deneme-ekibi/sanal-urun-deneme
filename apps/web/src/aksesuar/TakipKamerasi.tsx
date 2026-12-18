@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { kameraAc, kameraHatasi } from './kamera'
 import type { KameraYonu } from './kamera'
+import { kapakKirpimi } from '../bilesenler/foto'
 
 export type TakipDurumu = 'yukleniyor' | 'kamera' | 'araniyor' | 'bulundu' | 'hata'
 
 /** MediaPipe'ın Hand/Face Landmarker sınıflarının bizim kullandığımız ortak kısmı */
+/** Kamera görüntüsü + üstündeki aksesuar, ekranda görünen haliyle tek JPEG */
+export type FotoCek = () => Promise<Blob | null>
+
 export type Takipci<S> = {
   detectForVideo(video: HTMLVideoElement, zaman: number): S
   close(): void
@@ -20,8 +24,9 @@ export type Takipci<S> = {
  *   bellekte kalır; burada kapatılmaz, yalnızca kamera kapatılır.
  * - `isle`: her yeni video karesinin sonucu; bir şey bulunduysa true döner
  * - `children`: 3B sahnenin içeriği. Ortografik kamera, zoom 1: bir birim = bir ekran pikseli.
+ * - `fotoRef`: verilirse fotoğraf çeken fonksiyon buraya konur (kamera açık değilse null)
  */
-export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, modelHatasi, children, videoRef }: {
+export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, modelHatasi, children, videoRef, fotoRef }: {
   yon: KameraYonu
   olustur: () => Promise<Takipci<S>>
   isle: (sonuc: S) => boolean
@@ -29,6 +34,7 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
   modelHatasi: string
   children: ReactNode
   videoRef: RefObject<HTMLVideoElement | null>
+  fotoRef?: RefObject<FotoCek | null>
 }) {
   // Üst bileşen her çizimde yeni fonksiyon verebilir; döngüyü yeniden başlatmamak için ref'te tutuyoruz
   const geri = useRef({ olustur, isle, durumDegisti, modelHatasi })
@@ -112,7 +118,59 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
           <Lightformer intensity={1} position={[3, -1, 2]} scale={[2, 4, 1]} color="#c8d4ff" />
         </Environment>
         {children}
+        {fotoRef && hazir && <FotoYakalayici fotoRef={fotoRef} videoRef={videoRef} ayna={yon === 'on'} />}
       </Canvas>
     </div>
   )
+}
+
+/**
+ * Sahnenin içinde durur ve `fotoRef`'e fotoğraf çeken fonksiyonu koyar.
+ * Önce video karesi (ekrandaki gibi kırpılmış ve aynalanmış), üstüne 3B sahne çizilir.
+ * Sahne çekimden hemen önce yeniden çizildiği için WebGL tamponunu korumaya gerek yok.
+ */
+function FotoYakalayici({ fotoRef, videoRef, ayna }: {
+  fotoRef: RefObject<FotoCek | null>
+  videoRef: RefObject<HTMLVideoElement | null>
+  ayna: boolean
+}) {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+
+  useEffect(() => {
+    const ref = fotoRef as { current: FotoCek | null }
+    ref.current = async () => {
+      const video = videoRef.current
+      const sahne = gl.domElement
+      const w = sahne.width
+      const h = sahne.height
+      if (!video || !video.videoWidth || !w || !h) return null
+
+      const tuval = document.createElement('canvas')
+      tuval.width = w
+      tuval.height = h
+      const c = tuval.getContext('2d')
+      if (!c) return null
+
+      const k = kapakKirpimi({ w: video.videoWidth, h: video.videoHeight }, { w, h })
+      c.save()
+      if (ayna) {
+        c.translate(w, 0)
+        c.scale(-1, 1)
+      }
+      c.drawImage(video, k.sx, k.sy, k.sw, k.sh, 0, 0, w, h)
+      c.restore()
+
+      gl.render(scene, camera)
+      c.drawImage(sahne, 0, 0, w, h)
+
+      return new Promise<Blob | null>((cozum) => tuval.toBlob(cozum, 'image/jpeg', 0.92))
+    }
+    return () => {
+      ref.current = null
+    }
+  }, [gl, scene, camera, fotoRef, videoRef, ayna])
+
+  return null
 }
