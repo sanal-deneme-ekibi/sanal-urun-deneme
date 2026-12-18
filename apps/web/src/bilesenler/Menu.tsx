@@ -17,6 +17,7 @@ const SEKMELER = [
   { yol: '/olculer', ad: 'Ölçülerim', simge: ikon(<><circle cx="12" cy="6" r="3" /><path d="M7 21v-6l-2-5h14l-2 5v6" /></>) },
   { yol: '/kiyafet', ad: 'Kıyafet', simge: ikon(TISORT) },
   { yol: '/aksesuar', ad: 'Aksesuar', simge: ikon(<><circle cx="12" cy="15" r="6" /><path d="M9.5 6.5 12 4l2.5 2.5L12 9z" /></>) },
+  { yol: '/denemelerim', ad: 'Denemelerim', simge: ikon(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></>) },
   { yol: '/favori', ad: 'Favoriler', simge: ikon(<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />) },
 ]
 

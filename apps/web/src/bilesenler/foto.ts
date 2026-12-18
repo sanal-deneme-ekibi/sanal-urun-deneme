@@ -20,14 +20,28 @@ export function fotoDosyaAdi(tur: string, t = new Date()) {
 
 export type KayitSonucu = 'indirildi' | 'paylasildi' | 'iptal'
 
+/** Telefon/tablet gibi dokunmatik ekran mı (orada paylaşma menüsü açılır) */
+export function dokunmatik() {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+}
+
+/** Düğme yazısı: telefonda galeriye kaydetme paylaşma menüsünden yapılır */
+export function kaydetYazisi() {
+  return dokunmatik() ? 'Galeriye kaydet / paylaş' : 'Cihazıma indir'
+}
+
+/** Dar yerler (deneme kartları) için kısa hali */
+export function kaydetKisaYazi() {
+  return dokunmatik() ? 'Kaydet / paylaş' : 'İndir'
+}
+
 /**
  * Telefonda (dokunmatik ekranda) paylaşma menüsünü açar: Galeriye kaydet, mesajla gönder vb.
  * Bilgisayarda ya da paylaşma desteklenmiyorsa dosyayı indirir.
  */
 export async function fotoKaydet(blob: Blob, ad: string): Promise<KayitSonucu> {
   const dosya = new File([blob], ad, { type: blob.type || 'image/jpeg' })
-  const dokunmatik = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
-  if (dokunmatik && navigator.canShare?.({ files: [dosya] })) {
+  if (dokunmatik() && navigator.canShare?.({ files: [dosya] })) {
     try {
       await navigator.share({ files: [dosya] })
       return 'paylasildi'
