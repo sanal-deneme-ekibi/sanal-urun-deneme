@@ -8,6 +8,7 @@ import TakipKamerasi from './TakipKamerasi'
 import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { ekranaCevir } from './ekran'
+import { BirEuro, BirEuroVektor, DonusYumusatici } from './yumusatma'
 import { gozlukDurusu } from './yuz'
 
 export type Cerceve = 'siyah' | 'kahve' | 'altin'
@@ -48,6 +49,10 @@ const Y = new THREE.Vector3()
 const Z = new THREE.Vector3()
 const M = new THREE.Matrix4()
 const hedefYon = new THREE.Quaternion()
+// Konum ve boyut piksel cinsinden. minKesim küçüldükçe daha sakin; beta büyüdükçe hızlı harekette daha az gecikme
+const YER_AYARI = { minKesim: 1.2, beta: 0.008 }
+// Dönüş: açısal hız (radyan/saniye) üzerinden
+const DONUS_AYARI = { minKesim: 1.5, beta: 0.6 }
 const hedefYer = new THREE.Vector3()
 
 function Gozluk({ yuz, video, ayna, cerceve, cam }: {
@@ -58,7 +63,15 @@ function Gozluk({ yuz, video, ayna, cerceve, cam }: {
   cam: Cam
 }) {
   const grup = useRef<THREE.Group>(null)
-  const boyut = useRef(0)
+  // Hıza göre yumuşatma: dururken sakin, hızlı harekette gecikmesiz (bkz. yumusatma.ts)
+  const filtre = useMemo(
+    () => ({
+      yer: new BirEuroVektor(3, YER_AYARI),
+      boy: new BirEuro(YER_AYARI),
+      donus: new DonusYumusatici(DONUS_AYARI),
+    }),
+    [],
+  )
   const { size } = useThree()
   const c = CERCEVELER.find((k) => k.ad === cerceve)!
   const kalinlik = c.metal ? 0.016 : 0.034
@@ -75,13 +88,17 @@ function Gozluk({ yuz, video, ayna, cerceve, cam }: {
   // Baş: görünmez ama derinliğe yazan elips. Baş dönünce uzaktaki sap başın arkasında kalır.
   const basMalzeme = useMemo(() => new THREE.MeshBasicMaterial({ colorWrite: false }), [])
 
-  useFrame(() => {
+  useFrame((durum) => {
     const g = grup.current
     const v = video.current
     const n = yuz.current?.noktalar
     if (!g) return
     if (!n || !v || !v.videoWidth) {
       g.visible = false
+      // Bir dahaki görünüşte eski yerden kaymasın, doğrudan yerine otursun
+      filtre.yer.sifirla()
+      filtre.boy.sifirla()
+      filtre.donus.sifirla()
       return
     }
     const p = n.map((k) => ekranaCevir(k, { w: v.videoWidth, h: v.videoHeight }, { w: size.width, h: size.height }, ayna))
@@ -93,12 +110,12 @@ function Gozluk({ yuz, video, ayna, cerceve, cam }: {
     hedefYon.setFromRotationMatrix(M)
     hedefYer.set(...d.merkez)
 
-    // İlk görüldüğünde doğrudan yerine koy, sonra yumuşat (titremeyi azaltır)
-    const k = g.visible ? 0.5 : 1
-    g.position.lerp(hedefYer, k)
-    g.quaternion.slerp(hedefYon, k)
-    boyut.current += (d.genislikPx - boyut.current) * (g.visible ? 0.3 : 1)
-    g.scale.setScalar(boyut.current)
+    // İlk görüldüğünde filtreler doğrudan yerine koyar, sonra hıza göre yumuşatır
+    const zaman = durum.clock.elapsedTime
+    const [x, y, z] = filtre.yer.filtrele(d.merkez, zaman)
+    g.position.set(x, y, z)
+    g.quaternion.slerp(hedefYon, filtre.donus.katsayi(g.quaternion.angleTo(hedefYon), zaman))
+    g.scale.setScalar(filtre.boy.filtrele(d.genislikPx, zaman))
     g.visible = true
   })
 

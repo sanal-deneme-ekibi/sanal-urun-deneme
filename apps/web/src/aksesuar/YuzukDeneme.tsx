@@ -8,6 +8,7 @@ import TakipKamerasi from './TakipKamerasi'
 import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
 import { ekranaCevir, parmakGenisligiMm, yuzukDurusu } from './el'
+import { BirEuro, BirEuroVektor, DonusYumusatici, KayanOrtanca } from './yumusatma'
 import type { ElNoktasi } from './el'
 
 export type Maden = 'altin' | 'gumus' | 'rose'
@@ -29,6 +30,10 @@ const Y = new THREE.Vector3()
 const Z = new THREE.Vector3()
 const M = new THREE.Matrix4()
 const hedefYon = new THREE.Quaternion()
+// Konum ve boyut piksel cinsinden. minKesim küçüldükçe daha sakin; beta büyüdükçe hızlı harekette daha az gecikme
+const YER_AYARI = { minKesim: 1.2, beta: 0.008 }
+// Dönüş: açısal hız (radyan/saniye) üzerinden
+const DONUS_AYARI = { minKesim: 1.5, beta: 0.6 }
 const hedefYer = new THREE.Vector3()
 
 function Yuzuk({ el, video, ayna, maden, tasli }: {
@@ -39,20 +44,32 @@ function Yuzuk({ el, video, ayna, maden, tasli }: {
   tasli: boolean
 }) {
   const grup = useRef<THREE.Group>(null)
-  const boyut = useRef(0)
+  // Hıza göre yumuşatma: dururken sakin, hızlı harekette gecikmesiz (bkz. yumusatma.ts)
+  const filtre = useMemo(
+    () => ({
+      yer: new BirEuroVektor(3, YER_AYARI),
+      boy: new BirEuro(YER_AYARI),
+      donus: new DonusYumusatici(DONUS_AYARI),
+    }),
+    [],
+  )
   const { size } = useThree()
   const renk = MADENLER.find((m) => m.ad === maden)!.renk
 
   // Parmak: görünmez ama derinliğe yazan silindir. Yüzüğün parmağın arkasında kalan yarısını gizler.
   const parmakMalzeme = useMemo(() => new THREE.MeshBasicMaterial({ colorWrite: false }), [])
 
-  useFrame(() => {
+  useFrame((durum) => {
     const g = grup.current
     const v = video.current
     const n = el.current?.noktalar
     if (!g) return
     if (!n || !v || !v.videoWidth) {
       g.visible = false
+      // Bir dahaki görünüşte eski yerden kaymasın, doğrudan yerine otursun
+      filtre.yer.sifirla()
+      filtre.boy.sifirla()
+      filtre.donus.sifirla()
       return
     }
     const p = n.map((k) => ekranaCevir(k, { w: v.videoWidth, h: v.videoHeight }, { w: size.width, h: size.height }, ayna))
@@ -66,12 +83,12 @@ function Yuzuk({ el, video, ayna, maden, tasli }: {
     hedefYon.setFromRotationMatrix(M)
     hedefYer.set(...d.merkez)
 
-    // İlk görüldüğünde doğrudan yerine koy, sonra yumuşat (titremeyi azaltır)
-    const yumusatma = g.visible ? 0.45 : 1
-    g.position.lerp(hedefYer, yumusatma)
-    g.quaternion.slerp(hedefYon, yumusatma)
-    boyut.current += (d.genislikPx - boyut.current) * (g.visible ? 0.3 : 1)
-    g.scale.setScalar(boyut.current)
+    // İlk görüldüğünde filtreler doğrudan yerine koyar, sonra hıza göre yumuşatır
+    const zaman = durum.clock.elapsedTime
+    const [x, y, z] = filtre.yer.filtrele(d.merkez, zaman)
+    g.position.set(x, y, z)
+    g.quaternion.slerp(hedefYon, filtre.donus.katsayi(g.quaternion.angleTo(hedefYon), zaman))
+    g.scale.setScalar(filtre.boy.filtrele(d.genislikPx, zaman))
     g.visible = true
   })
 
@@ -115,7 +132,8 @@ export default function YuzukDeneme({ fotoRef, yon, maden, tasli, durumDegisti, 
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const el = useRef<SonEl>({ noktalar: null })
-  const olcu = useRef({ mm: 0, zaman: 0 })
+  // Parmak ölçüsü: son ~1,5 saniyenin ortancası; yetişkin yüzük parmağı için mantıksız değerler alınmaz
+  const olcu = useRef({ ortanca: new KayanOrtanca(45, 12, 25), zaman: 0 })
   const olcuBildir = useRef(olcuDegisti)
   olcuBildir.current = olcuDegisti
 
@@ -125,7 +143,7 @@ export default function YuzukDeneme({ fotoRef, yon, maden, tasli, durumDegisti, 
     const o = olcu.current
     return () => {
       e.noktalar = null
-      o.mm = 0
+      o.ortanca.sifirla()
       olcuBildir.current(null)
     }
   }, [yon])
@@ -136,15 +154,13 @@ export default function YuzukDeneme({ fotoRef, yon, maden, tasli, durumDegisti, 
     if (!n) return false
     const dunya = sonuc.worldLandmarks?.[0]
     const o = olcu.current
-    if (dunya) {
-      const yeni = parmakGenisligiMm(dunya)
-      o.mm = o.mm ? o.mm + (yeni - o.mm) * 0.1 : yeni
-    }
-    // Ölçüyü saniyede iki kez göster, her karede değil
+    if (dunya) o.ortanca.ekle(parmakGenisligiMm(dunya))
+    // Ölçüyü saniyede iki kez göster, her karede değil; yeterli ölçüm birikmeden hiç gösterme
     const simdi = performance.now()
     if (simdi - o.zaman > 500) {
       o.zaman = simdi
-      olcuBildir.current(Math.round(o.mm * 2) / 2)
+      const mm = o.ortanca.sayi >= 10 ? o.ortanca.ortanca : null
+      olcuBildir.current(mm === null ? null : Math.round(mm * 2) / 2)
     }
     return true
   }

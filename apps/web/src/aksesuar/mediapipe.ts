@@ -49,9 +49,32 @@ export function visionDosyalari() {
 }
 
 // ---------------------------------------------------------------------------
-// Modeller bir kez kurulur ve sayfa açık kaldığı sürece çalışma belleğinde (RAM) tutulur.
-// Kamera değişince ya da Gözlük ↔ Yüzük geçişinde baştan yüklenmez. Sekme kapanınca bellek boşalır;
-// telefona kalıcı bir şey yazılmaz.
+// Modeller bir kez kurulur ve Aksesuar ekranı açıkken çalışma belleğinde (RAM) tutulur.
+// Kamera değişince ya da Gözlük ↔ Yüzük geçişinde baştan yüklenmez.
+// Ekrandan çıkılınca BIRAKMA_SURESI sonra bellekten silinir (telefonda yer kaplamasın); o süre içinde
+// geri dönülürse silinmez, beklemeden açılır. Telefona kalıcı bir şey yazılmaz.
+
+export const BIRAKMA_SURESI = 30_000
+let birakmaZamanlayici: ReturnType<typeof setTimeout> | null = null
+
+function birakmayiIptalEt() {
+  if (birakmaZamanlayici) clearTimeout(birakmaZamanlayici)
+  birakmaZamanlayici = null
+}
+
+/** İki modeli de hemen kapatıp belleği boşaltır */
+export function takipcileriBirak() {
+  birakmayiIptalEt()
+  const eski = [yuz, el]
+  yuz = el = null
+  for (const s of eski) s?.then((t) => t.close()).catch(() => {})
+}
+
+/** Aksesuar ekranından çıkarken çağrılır: biraz bekleyip modelleri bellekten siler */
+export function sonraBirak(ms = BIRAKMA_SURESI) {
+  birakmayiIptalEt()
+  birakmaZamanlayici = setTimeout(takipcileriBirak, ms)
+}
 
 let yuz: Promise<FaceLandmarker> | null = null
 let el: Promise<HandLandmarker> | null = null
@@ -63,6 +86,7 @@ function tekrarDenenebilir<T>(soz: Promise<T>, sifirla: () => void): Promise<T> 
 }
 
 export function yuzTakipcisi(): Promise<FaceLandmarker> {
+  birakmayiIptalEt()
   yuz ??= tekrarDenenebilir(
     Promise.all([visionDosyalari(), adresSec(YUZ_MODELI)]).then(([d, adres]) =>
       FaceLandmarker.createFromOptions(d, {
@@ -77,6 +101,7 @@ export function yuzTakipcisi(): Promise<FaceLandmarker> {
 }
 
 export function elTakipcisi(): Promise<HandLandmarker> {
+  birakmayiIptalEt()
   el ??= tekrarDenenebilir(
     Promise.all([visionDosyalari(), adresSec(EL_MODELI)]).then(([d, adres]) =>
       HandLandmarker.createFromOptions(d, {

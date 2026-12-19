@@ -7,7 +7,7 @@ import GozlukDeneme, { CAMLAR, CERCEVELER } from './GozlukDeneme'
 import type { Cam, Cerceve } from './GozlukDeneme'
 import type { FotoCek, TakipDurumu } from './TakipKamerasi'
 import type { KameraYonu } from './kamera'
-import { elTakipcisi, yuzTakipcisi } from './mediapipe'
+import { elTakipcisi, sonraBirak, yuzTakipcisi } from './mediapipe'
 import { Link } from 'react-router'
 import { dokunmatik, fotoDosyaAdi, fotoKaydet, kaydetYazisi } from '../bilesenler/foto'
 import { denemeEkle, depoHatasi, depoVarMi } from '../denemeler/depo'
@@ -151,6 +151,9 @@ export default function AksesuarSayfasi() {
     const t = setTimeout(() => void diger().catch(() => {}), 1500)
     return () => clearTimeout(t)
   }, [durum, tur])
+
+  // Ekrandan çıkınca modeller 30 sn sonra bellekten silinsin (hemen geri dönülürse silinmez)
+  useEffect(() => () => sonraBirak(), [])
 
   const nokta = durum === 'bulundu' ? 'uygun' : durum === 'hata' ? 'dar' : 'bol'
 
