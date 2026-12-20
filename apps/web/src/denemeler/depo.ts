@@ -6,7 +6,7 @@ export type DenemeTuru = 'gozluk' | 'yuzuk'
 
 export type Deneme = {
   id: string
-  /** Giriş ve profiller gelene kadar herkes VARSAYILAN_PROFIL */
+  /** Hesapsız çekilenler VARSAYILAN_PROFIL, giriş yapılmışsa seçili profilin id'si */
   profil: string
   /** ISO tarih */
   tarih: string
@@ -98,6 +98,25 @@ export async function tumDenemeleriSil(profil = VARSAYILAN_PROFIL) {
   } finally {
     db.close()
   }
+}
+
+/** Hesapsız çekilen denemeleri bir profile taşı (fotoğraflar yine cihazda kalır). Taşınan sayı döner. */
+export async function profileTasi(eski: string, yeni: string) {
+  const hepsi = await denemeleriGetir(eski)
+  if (!hepsi.length) return 0
+  const db = await ac()
+  try {
+    await new Promise<void>((cozum, red) => {
+      const tx = db.transaction(DEPO, 'readwrite')
+      const s = tx.objectStore(DEPO)
+      for (const d of hepsi) s.put({ ...d, profil: yeni })
+      tx.oncomplete = () => cozum()
+      tx.onerror = () => red(tx.error)
+    })
+  } finally {
+    db.close()
+  }
+  return hepsi.length
 }
 
 // ---------- Saf yardımcılar (test edilir) ----------

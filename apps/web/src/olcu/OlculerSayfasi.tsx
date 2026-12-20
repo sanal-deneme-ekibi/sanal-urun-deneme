@@ -10,10 +10,12 @@ import { MODEL_ETIKETLERI } from './kalibrasyon'
 import { useUrun } from '../urun/UrunBaglami'
 import { enUygunBeden } from '../uygunluk/uygunluk'
 import { ORNEK_BEDENLER } from '../uygunluk/ornekBedenler'
+import { useHesap } from '../hesap/HesapBaglami'
 
 export default function OlculerSayfasi() {
   // Ölçüler ve çözücü sonucu bütün ekranlarda ortak (OlcuBaglami)
-  const { model, olculer, sonuc, olcuDegistir } = useOlculer()
+  const { model, olculer, sonuc, olcuDegistir, kayitYeri, kayitDurumu, aktarmaTeklifi, aktar, aktarmayiReddet } = useOlculer()
+  const { hesapVar, aktifProfil } = useHesap()
   const { urun } = useUrun()
 
   // Beden önerisi, kullanıcının yazdığı hedefi değil avatarın ulaştığı ölçüyü kullanır.
@@ -46,6 +48,18 @@ export default function OlculerSayfasi() {
             <h1>Ölçülerim</h1>
             <ModelSecici />
           </div>
+          <KayitYazisi yer={kayitYeri} durum={kayitDurumu} profilAdi={aktifProfil?.ad} hesapVar={hesapVar} />
+
+          {aktarmaTeklifi && (
+            <div className="aktar-kutu" role="status">
+              <b>Bu cihazdaki ölçülerin hesabına aktarılsın mı?</b>
+              <span>Daha önce hesapsız girdiğin ölçüler {aktifProfil?.ad} profiline kaydedilir.</span>
+              <div className="aktar-dugmeler">
+                <button type="button" className="dugme" onClick={aktar}>Aktar</button>
+                <button type="button" className="dugme-metin" onClick={aktarmayiReddet}>Hayır, yeniden gireceğim</button>
+              </div>
+            </div>
+          )}
           {/* OlcuPaneli kendi başlığını da çiziyor; burada sayfa başlığı var, onunki gizlenir */}
           <div className="gomulu olcu-gomulu">
             <OlcuPaneli olculer={olculer} sonuc={sonuc} degisti={olcuDegistir} />
@@ -77,5 +91,29 @@ export default function OlculerSayfasi() {
         </div>
       </aside>
     </div>
+  )
+}
+
+function KayitYazisi({ yer, durum, profilAdi, hesapVar }: { yer: 'cihaz' | 'hesap'; durum: 'kayitli' | 'kaydediliyor' | 'hata' | 'bos'; profilAdi?: string; hesapVar: boolean }) {
+  if (yer === 'cihaz') {
+    if (!hesapVar) return null
+    return (
+      <small className="kayit-yazi">
+        Ölçülerin bu cihazda saklanıyor. <Link to="/giris">Giriş yap</Link>, her cihazda hazır olsun.
+      </small>
+    )
+  }
+  const metin =
+    durum === 'kaydediliyor'
+      ? 'kaydediliyor…'
+      : durum === 'hata'
+        ? 'kaydedilemedi, bağlantını kontrol et'
+        : durum === 'bos'
+          ? 'hesabında henüz ölçü yok, girdiğin ölçüler kaydedilecek'
+          : 'hesabına kaydedildi'
+  return (
+    <small className="kayit-yazi" data-durum={durum}>
+      <b>{profilAdi}</b> · {metin}
+    </small>
   )
 }
