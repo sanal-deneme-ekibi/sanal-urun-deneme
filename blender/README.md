@@ -17,6 +17,17 @@ Yaklaşık 20 saniyede `assets/models/avatar_<model>.glb` ve `avatar_<model>.cal
 Vücut aralıkları betiğin başındaki `TABAN` ve `KEYLER` ayarlarındadır; değiştirince yeniden
 çalıştırmak yeterli. Ölçüm (boy, göğüs, bel, kalça) `scripts/olcum.py` içindedir.
 
+## Saçı üretmek
+
+Avatardan sonra çalıştırılır; MPFB ve sistem varlık paketi gerekir.
+
+```bash
+blender --background --python blender/scripts/sac_olustur.py             # kadın
+blender --background --python blender/scripts/sac_olustur.py -- erkek    # erkek
+```
+
+`assets/models/sac_<model>.glb` üretilir. Saç modeli ve rengi betiğin başındaki `SACLAR` ayarındadır.
+
 ## Tişört şablonunu üretmek
 
 Avatardan sonra çalıştırılır; `avatar_<model>.glb`'yi okur, MPFB gerekmez.

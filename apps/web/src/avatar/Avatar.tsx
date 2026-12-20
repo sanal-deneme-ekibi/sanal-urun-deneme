@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { agirliklariUygula, meshBul } from './agirlik'
-import { AVATAR_URL, DRACO_YOLU, TISORT_URL } from './modeller'
+import { AVATAR_URL, DRACO_YOLU, SAC_URL, TISORT_URL } from './modeller'
 import { acikKenarlar, omuzKutusu, omuzuIsaretle, ortuluKoseler } from '../kiyafet/ortu'
 import type { Agirliklar, Model } from '../olcu/kalibrasyon'
 
@@ -63,6 +63,17 @@ function OrtuMaskesi({ model, mesh }: { model: Model; mesh: THREE.Mesh }) {
   return null
 }
 
+// Sabit saç (assets/models/sac_<model>.glb, mesh adı Hair): kadın ve erkek avatar kıyafetliyken de
+// ayırt edilsin diye. Avatarla aynı key'leri taşır; aynı ağırlıklarla kafayı izler.
+function Sac({ model, agirliklar }: { model: Model; agirliklar: Agirliklar }) {
+  const { scene } = useGLTF(SAC_URL[model], DRACO_YOLU)
+  const mesh = useMemo(() => meshBul(scene, 'Hair'), [scene])
+  useEffect(() => {
+    if (mesh) agirliklariUygula(mesh, agirliklar)
+  }, [mesh, agirliklar])
+  return <primitive object={scene} />
+}
+
 // Tuğçe'nin avatarları (assets/models/avatar_<model>.glb)
 export default function Avatar({ model, agirliklar, kiyafetAltinda = false, kumasRengi = '#e8e8e8' }: Props) {
   const { scene } = useGLTF(AVATAR_URL[model], DRACO_YOLU)
@@ -88,9 +99,11 @@ export default function Avatar({ model, agirliklar, kiyafetAltinda = false, kuma
   return (
     <>
       <primitive object={scene} />
+      <Sac model={model} agirliklar={agirliklar} />
       {kiyafetAltinda && mesh && <OrtuMaskesi model={model} mesh={mesh} />}
     </>
   )
 }
 
 useGLTF.preload(AVATAR_URL.kadin, DRACO_YOLU)
+useGLTF.preload(SAC_URL.kadin, DRACO_YOLU)

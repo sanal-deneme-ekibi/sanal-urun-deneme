@@ -21,6 +21,10 @@
   `Cilt` malzemesinin renk dokusuna (2048 px PNG, `baseColorTexture`) çizilidir; shape key'lerle
   birlikte gerilir, ölçüleri etkilemez. Uygulamada malzemenin rengi değiştirilmemeli (doku kaybolur);
   çizen betik `blender/scripts/ic_camasir.py`.
+- Saç ayrı dosyadadır: `assets/models/sac_kadin.glb`, `assets/models/sac_erkek.glb` (mesh adı `Hair`,
+  ≤ 10.000 üçgen). Avatarla aynı adlı 7 key'i taşır; avatarın ağırlıkları olduğu gibi uygulanır.
+  Ölçüleri ve kıyafet şablonlarını etkilemez (boy saçsız ölçülür). Kaynağı MakeHuman sistem
+  varlıklarıdır (CC0): kadında `long01` (omuz hizasında kesilmiş), erkekte `short01`.
 - Vücut shape key'leri (0–1 arası, varsayılan 0, bu sırayla):
 
 | Shape key | Anlamı | Ölçü | Kadın: 0 → 1 (yalnız bu key) | Erkek: 0 → 1 |
