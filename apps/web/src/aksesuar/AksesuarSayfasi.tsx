@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import YuzukDeneme, { MADENLER } from './YuzukDeneme'
 import type { Maden } from './YuzukDeneme'
 import GozlukDeneme, { CAMLAR, CERCEVELER } from './GozlukDeneme'
@@ -10,9 +10,15 @@ import type { KameraYonu } from './kamera'
 import { elTakipcisi, sonraBirak, yuzTakipcisi } from './mediapipe'
 import { Link } from 'react-router'
 import { dokunmatik, fotoDosyaAdi, fotoKaydet, kaydetYazisi } from '../bilesenler/foto'
-import { denemeEkle, depoHatasi, depoVarMi } from '../denemeler/depo'
+import { denemeEkle, depoHatasi, depoVarMi, VARSAYILAN_PROFIL } from '../denemeler/depo'
+import { useHesap } from '../hesap/HesapBaglami'
 
 type Tur = 'gozluk' | 'yuzuk'
+type Cekim = { blob: Blob; tur: Tur; ayrinti: string }
+
+// Giriş yapmamış kullanıcı "Denemelerime ekle"ye basınca giriş ekranına gider; çektiği fotoğraf
+// kaybolmasın diye burada bekler ve Aksesuar'a dönünce önizleme yeniden açılır (yalnızca bellekte).
+let bekleyenCekim: Cekim | null = null
 
 const DURUM_YAZISI: Record<Tur, Record<TakipDurumu, string>> = {
   gozluk: {
@@ -40,6 +46,7 @@ const SIMGE = {
   denemeler: simge(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-8 8" /></>),
   indir: simge(<><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></>),
   tamam: simge(<path d="m5 12.5 4.5 4.5L19 7.5" />),
+  kilitBuyuk: simge(<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   kilit: (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ verticalAlign: '-1px' }}>
       <rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
@@ -76,8 +83,23 @@ export default function AksesuarSayfasi() {
   }, [fotoMesaj])
 
   // Çekilen fotoğraf: önizlemede bekler, kullanıcı ne yapacağını seçer
-  const [cekilen, setCekilen] = useState<{ blob: Blob; adres: string; tur: Tur; ayrinti: string } | null>(null)
+  const [cekilen, setCekilen] = useState<(Cekim & { adres: string }) | null>(() =>
+    bekleyenCekim ? { ...bekleyenCekim, adres: URL.createObjectURL(bekleyenCekim.blob) } : null,
+  )
   const [eklendi, setEklendi] = useState(false)
+  useEffect(() => {
+    bekleyenCekim = null
+  }, [])
+  const git = useNavigate()
+  const konum = useLocation()
+  const { hesapVar, kullanici, aktifProfil } = useHesap()
+  // Denemelerim yalnızca giriş yapınca (Supabase tanımlı değilse giriş olmadığı için açık kalır)
+  const denemelerKilitli = hesapVar && !kullanici
+  const giriseGit = () => {
+    if (!cekilen) return
+    bekleyenCekim = { blob: cekilen.blob, tur: cekilen.tur, ayrinti: cekilen.ayrinti }
+    git('/giris', { state: { donus: konum.pathname + konum.search } })
+  }
 
   const ayrinti =
     tur === 'gozluk'
@@ -124,7 +146,7 @@ export default function AksesuarSayfasi() {
   const denemelereEkle = async () => {
     if (!cekilen) return
     try {
-      await denemeEkle({ tur: cekilen.tur, ayrinti: cekilen.ayrinti, foto: cekilen.blob })
+      await denemeEkle({ tur: cekilen.tur, ayrinti: cekilen.ayrinti, foto: cekilen.blob, profil: aktifProfil?.id ?? VARSAYILAN_PROFIL })
       setEklendi(true)
     } catch (h) {
       setFotoMesaj(depoHatasi(h))
@@ -185,7 +207,15 @@ export default function AksesuarSayfasi() {
 
                 <div className="secimler">
                   {depoVarMi() &&
-                    (eklendi ? (
+                    (denemelerKilitli ? (
+                      <button type="button" className="secim" data-durum="kilitli" onClick={giriseGit}>
+                        <span className="secim-simge" aria-hidden="true">{SIMGE.kilitBuyuk}</span>
+                        <span className="secim-yazi">
+                          <b>Denemelerime ekle</b>
+                          <small>Giriş yapınca kullanılır · Giriş yap →</small>
+                        </span>
+                      </button>
+                    ) : eklendi ? (
                       <Link to="/denemelerim" className="secim" data-durum="tamam">
                         <span className="secim-simge" aria-hidden="true">{SIMGE.tamam}</span>
                         <span className="secim-yazi">

@@ -3,6 +3,8 @@ import { Link, NavLink } from 'react-router'
 import type { ReactNode } from 'react'
 import { gorunenTema, temaOku, temaUygula } from './tema'
 import type { Tema } from './tema'
+import HesapDugmesi from '../hesap/HesapDugmesi'
+import { useHesap } from '../hesap/HesapBaglami'
 
 // Simgeler: sade çizgi SVG (emoji kullanmıyoruz)
 const ikon = (yol: ReactNode) => (
@@ -64,14 +66,28 @@ function Marka() {
   )
 }
 
-// Geniş ekranda üstte cam şerit (marka · sekmeler · tema).
-// Telefonda sekmeler altta yüzen çubuğa iner; marka (tanıtıma dönüş) ve tema düğmesi üstte ince bir şeritte kalır.
+// Geniş ekranda üstte cam şerit (marka · sekmeler · hesap · tema).
+// Telefonda sekmeler altta yüzen çubuğa iner; marka (tanıtıma dönüş), hesap ve tema düğmesi üstte ince bir şeritte kalır.
+// Giriş gerektiren sekmeler (giriş yapılmamışsa küçük kilitle gösterilir)
+const GIRIS_GEREKLI = new Set(['/denemelerim'])
+const KILIT = (
+  <svg className="sekme-kilit" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-label="Giriş gerekli">
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+)
+
 export default function Menu() {
+  const { hesapVar, kullanici } = useHesap()
+  const kilitli = (yol: string) => hesapVar && !kullanici && GIRIS_GEREKLI.has(yol)
   return (
     <>
       <header className="ust-serit">
         <Marka />
-        <TemaDugmesi />
+        <div className="serit-sag">
+          <HesapDugmesi />
+          <TemaDugmesi />
+        </div>
       </header>
       <div className="menu-alan">
         <nav aria-label="Ana menü" className="menu cam">
@@ -81,10 +97,14 @@ export default function Menu() {
               <NavLink key={s.yol} to={s.yol}>
                 {s.simge}
                 {s.ad}
+                {kilitli(s.yol) && KILIT}
               </NavLink>
             ))}
           </div>
-          <TemaDugmesi />
+          <div className="serit-sag">
+            <HesapDugmesi />
+            <TemaDugmesi />
+          </div>
         </nav>
       </div>
     </>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { denemeleriGetir, denemeSil, depoVarMi, tarihYazisi, tumDenemeleriSil, TUR_ADI } from './depo'
+import { denemeleriGetir, denemeSil, depoVarMi, profileTasi, tarihYazisi, tumDenemeleriSil, TUR_ADI, VARSAYILAN_PROFIL } from './depo'
+import { useHesap } from '../hesap/HesapBaglami'
 import type { Deneme } from './depo'
 import { fotoDosyaAdi, fotoKaydet, kaydetKisaYazi, kaydetYazisi } from '../bilesenler/foto'
 
@@ -14,6 +15,12 @@ function useResimAdresleri(liste: Deneme[]) {
 
 export default function DenemelerimSayfasi() {
   const destek = depoVarMi()
+  const { hesapVar, hazirlaniyor, kullanici, aktifProfil } = useHesap()
+  // Denemelerim yalnızca giriş yapınca (Supabase tanımlı değilse giriş olmadığı için açık kalır)
+  const kilitli = hesapVar && !kullanici
+  // Giriş yapılmışsa seçili profilin denemeleri, değilse hesapsız çekilenler
+  const profil = aktifProfil?.id ?? VARSAYILAN_PROFIL
+  const [hesapsizSayisi, setHesapsizSayisi] = useState(0)
   const [liste, setListe] = useState<Deneme[] | null>(destek ? null : [])
   const [hata, setHata] = useState<string | undefined>(destek ? undefined : 'Bu tarayıcı cihazda kayıt tutmayı desteklemiyor.')
   const [buyuk, setBuyuk] = useState<Deneme | null>(null)
@@ -23,17 +30,26 @@ export default function DenemelerimSayfasi() {
   const adresler = useResimAdresleri(liste ?? [])
 
   const yukle = () =>
-    denemeleriGetir()
-      .then(setListe)
+    Promise.all([denemeleriGetir(profil), profil === VARSAYILAN_PROFIL ? [] : denemeleriGetir(VARSAYILAN_PROFIL)])
+      .then(([l, hesapsiz]) => {
+        setListe(l)
+        setHesapsizSayisi(hesapsiz.length)
+      })
       .catch(() => {
         setListe([])
         setHata('Denemeler okunamadı. Gizli sekmede ya da tarayıcı depolaması kapalıyken bu sayfa çalışmaz.')
       })
 
   useEffect(() => {
-    if (destek) void yukle()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca açılışta
-  }, [])
+    if (destek && !kilitli) void yukle()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- açılışta, profil ya da oturum değişince
+  }, [profil, kilitli])
+
+  const tasi = async () => {
+    const n = await profileTasi(VARSAYILAN_PROFIL, profil)
+    setMesaj(`${n} deneme ${aktifProfil?.ad ?? 'bu'} profiline taşındı`)
+    await yukle()
+  }
 
   useEffect(() => {
     if (!mesaj) return
@@ -63,10 +79,13 @@ export default function DenemelerimSayfasi() {
   }
 
   const tumunuSil = async () => {
-    await tumDenemeleriSil()
+    await tumDenemeleriSil(profil)
     setHepsiniSil(false)
     await yukle()
   }
+
+  if (hesapVar && hazirlaniyor) return null
+  if (kilitli) return <GirisGerekli />
 
   return (
     <div className="denemeler-sayfa">
@@ -89,6 +108,13 @@ export default function DenemelerimSayfasi() {
         </div>
 
         <BilgiKutusu />
+
+        {hesapsizSayisi > 0 && (
+          <div className="denemeler-tasi">
+            <span>Hesapsız çektiğin {hesapsizSayisi} deneme var.</span>
+            <button type="button" className="dugme-ikincil" onClick={tasi}>{aktifProfil?.ad} profiline taşı</button>
+          </div>
+        )}
 
         {hata && (
           <div className="sonuc" data-durum="dar" role="alert">
@@ -157,6 +183,38 @@ const simge = (yol: ReactNode) => (
 const BILGI_ANAHTARI = 'denemeler-bilgi-kapali'
 
 /** Denemelerin nerede saklandığını anlatan kutu; "Anladım" denince küçük bir rozete döner */
+function GirisGerekli() {
+  return (
+    <div className="denemeler-sayfa">
+      <div className="denemeler-ic">
+        <div className="denemeler-baslik">
+          <div>
+            <h1>Denemelerim</h1>
+          </div>
+        </div>
+        <div className="kilit-kutu">
+          <span className="kilit-kutu-simge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+          </span>
+          <h2>Denemelerini saklamak için giriş yap</h2>
+          <p>
+            Aksesuar ekranında çektiğin fotoğrafları burada profiline göre ayrı ayrı saklarsın.
+            Fotoğrafların yine yalnızca bu cihazda kalır, hesaba yüklenmez.
+          </p>
+          <div className="kilit-kutu-dugmeler">
+            <Link to="/giris" state={{ donus: '/denemelerim' }} className="dugme">Giriş yap</Link>
+            <Link to="/giris" state={{ donus: '/denemelerim', sekme: 'kayit' }} className="dugme-ikincil">Hesap oluştur</Link>
+          </div>
+          <small>Giriş yapmadan da Aksesuar'da fotoğraf çekip cihazına kaydedebilirsin.</small>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function BilgiKutusu() {
   const [kapali, setKapali] = useState(() => {
     try {

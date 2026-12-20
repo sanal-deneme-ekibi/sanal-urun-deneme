@@ -1,5 +1,6 @@
-// İlk girişte görünen kısa tanıtım. "Başla"ya basınca bir daha kendiliğinden açılmaz;
-// üst menüdeki markadan (/tanitim) her zaman açılabilir.
+// İlk girişte görünen kısa tanıtım. "Başla"ya basınca bir daha kendiliğinden açılmaz; giriş ekranına
+// ya da Ölçülerim'e gidilir (kurallar: hesap/baslangic.ts).
+// Tanıtım üst menüdeki markadan (/tanitim) her zaman açılabilir.
 
 import { Suspense, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -12,6 +13,8 @@ import { useUrunDokusu } from '../urun/useUrunDokusu'
 import { TISORT_KALIBRASYON, urunCozucu } from '../kiyafet/sablonKalibrasyon'
 import { enUygunBeden, uygunlukHesapla } from '../uygunluk/uygunluk'
 import { ORNEK_BEDENLER } from '../uygunluk/ornekBedenler'
+import { useHesap } from '../hesap/HesapBaglami'
+import { baslangicYolu, hesapsizSecildi } from '../hesap/baslangic'
 
 const ANAHTAR = 'sanal-urun-deneme.tanitim-goruldu'
 
@@ -42,6 +45,9 @@ export default function KarsilamaSayfasi() {
   const { model, sonuc } = useOlculer()
   const { urun } = useUrun()
   const doku = useUrunDokusu(urun, model)
+  const { hesapVar, kullanici } = useHesap()
+  // Tanıtımdan sonra: hesap seçimi yapılmamışsa giriş ekranı, yapılmışsa Ölçülerim
+  const sonraki = baslangicYolu({ tanitimGoruldu: true, hesapVar, girisli: !!kullanici, hesapsiz: hesapsizSecildi() })
 
   // Sahnedeki tişört ve kartlar kullanıcının kendi ölçüleriyle hesaplanır
   const bedenler = urun?.bedenler?.length ? urun.bedenler : ORNEK_BEDENLER.tisort
@@ -57,7 +63,7 @@ export default function KarsilamaSayfasi() {
 
   const basla = () => {
     tanitimiKapat()
-    git('/olculer')
+    git(sonraki)
   }
 
   return (
@@ -138,7 +144,7 @@ export default function KarsilamaSayfasi() {
               </div>
             ))}
           </div>
-          <Link to="/olculer" className="dugme-metin" onClick={tanitimiKapat} style={{ alignSelf: 'flex-start' }}>
+          <Link to={sonraki} className="dugme-metin" onClick={tanitimiKapat} style={{ alignSelf: 'flex-start' }}>
             Tanıtımı geç, uygulamaya git →
           </Link>
         </section>
