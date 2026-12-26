@@ -239,7 +239,9 @@ kullanıcı tek ürün yüklediği için görselin tamamı zaten o ürünün kı
 - Yalnızca kumaş; ten, saç, arka plan, askı, manken ayağı dışarıda kalır
 - Ürünün arkasından görünen parçalar (örn. kolun arkası) maskeye **dahil edilmez**
 - Kıyafet başka bir şeyle örtülüyorsa yalnızca görünen kısım çizilir
-- Kemer ve aksesuar dışarıda kalır; ince ip ve bağcık çizilmez
+- Düz çekimde ürünün üstünde duran kendi kemeri maskede kalır; insan üzerinde sonradan takılmış
+  kemer ve aksesuar dışarıda kalır
+- İnce ip ve bağcık (bel ipi, paça fiyongu) çizilmez
 - Geniş ya da alttan açık boşluklar (bacak arası, kolla gövde arası) dışarıda bırakılır; küçük,
   kapalı boşluklar maskede kalabilir
 - Kol ya da el kıyafeti ikiye bölüyorsa ikinci maske açılmaz; parçalar ince bir şeritle tek
@@ -283,7 +285,9 @@ Nitelik (attribute):
 Görünmeyen nokta (örn. kol arkada kalmış) `occluded` işaretlenir, silinmez — Model 3 nokta sayısını sabit bekler.
 Kadraj dışında kalan nokta, fotoğrafın en yakın kenarına konur ve o da `occluded` işaretlenir.
 
-Yakası hiç görünmeyen tişört görseli setten çıkarılır.
+Yakası hiç görünmeyen tişört görseli setten çıkarılır. Arkadan çekilmiş düz ürün bunun dışındadır:
+`yaka_orta` arka yakanın ortasına konur ve ön yakayla karışmaması için `occluded` işaretlenir.
+Sol/sağ arkadan çekimde de giyene göredir; ekranda önden çekimin tersine döner.
 
 **Her iskelet, ait olduğu maskeyle aynı gruba alınır** (şekilleri seçip <kbd>G</kbd>). Bir
 görselde birden çok kıyafet varsa gruplama olmadan hangi noktaların hangi maskeye ait olduğu
