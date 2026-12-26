@@ -193,7 +193,10 @@ Proje adı: `sanal-urun-deneme`. Üç etiket türü aynı anda kullanılır.
 
 ### 4.1 Tür (sınıflandırma — Model 1)
 
-Her görsele tam bir tür etiketi. Görselde birden fazla ürün varsa (örn. tişört + pantolon giymiş manken) **her ürün ayrı maske alır** ve her maskenin kendi türü olur.
+Her görsele tam bir tür etiketi. Görselde birden fazla giysi görünse bile **yalnızca asıl ürün,
+yani fotoğrafın toplandığı ürün etiketlenir**; pantolon fotoğrafındaki tişört ya da gömlek fotoğrafındaki
+etek çizilmez. Böylece her görselde tek maske olur ve kural bütün sette aynı uygulanır.
+(Karar: 26.12.2026)
 
 | Etiket | Karşılığı |
 |---|---|
@@ -223,9 +226,8 @@ Kurala rağmen tereddüt eden görsel **etiketlenmez**, `ham/belirsiz/` klasör�
 toplantıda üçü birlikte karara bağlar; çıkan karar bu tabloya eklenir.
 
 **Model 1'in gördüğü girdi kırpılmış üründür**, görselin tamamı değil. Kırpma, maskenin
-sınırlayıcı kutusudur (%5 pay bırakılır). Tek ürünlü görsellerde bu neredeyse görselin tamamına
-eşittir; çok ürünlü görsellerde her maske ayrı bir eğitim örneği olur. Böylece bir manken
-fotoğrafı hem `tisort` hem `pantolon` örneği verir ve iki sınıf birbirine karışmaz.
+sınırlayıcı kutusudur (%5 pay bırakılır). Her görselde tek maske olduğu için her görsel tek bir
+eğitim örneği verir. Kırpma, etiketlenmeyen diğer giysilerin büyük kısmını dışarıda bırakır.
 
 Kırpmaları `ml/scripts/kirp.py` maskelerden üretir; elle kırpma yapılmaz. Çalışma zamanında
 kullanıcı tek ürün yüklediği için görselin tamamı zaten o ürünün kırpılmış hâlidir.
@@ -237,6 +239,11 @@ kullanıcı tek ürün yüklediği için görselin tamamı zaten o ürünün kı
 - Yalnızca kumaş; ten, saç, arka plan, askı, manken ayağı dışarıda kalır
 - Ürünün arkasından görünen parçalar (örn. kolun arkası) maskeye **dahil edilmez**
 - Kıyafet başka bir şeyle örtülüyorsa yalnızca görünen kısım çizilir
+- Kemer ve aksesuar dışarıda kalır; ince ip ve bağcık çizilmez
+- Geniş ya da alttan açık boşluklar (bacak arası, kolla gövde arası) dışarıda bırakılır; küçük,
+  kapalı boşluklar maskede kalabilir
+- Kol ya da el kıyafeti ikiye bölüyorsa ikinci maske açılmaz; parçalar ince bir şeritle tek
+  poligonda birleştirilir
 - Poligon 200 noktayı geçmesin; kıvrımlar makul sadelikte
 
 Nitelik (attribute):
@@ -245,6 +252,9 @@ Nitelik (attribute):
 |---|---|---|
 | `gorunum` | `duz` · `manken` · `insan` | ürün nasıl sergilenmiş |
 | `kirpik` | `evet` · `hayir` | ürünün bir kısmı kadraj dışında mı |
+
+`kirpik: evet` yalnızca ürün fotoğrafın kenarında kesiliyorsa verilir; el, kol ya da saçla
+örtülmesi `kirpik` sayılmaz.
 
 ### 4.3 Anahtar noktalar (Model 3)
 
@@ -271,6 +281,9 @@ Nitelik (attribute):
 **Sol/sağ, görsele bakanın değil, kıyafeti giyen kişinin solu ve sağıdır.** Düz serili bir tişörtte bakanın solundaki kol, giyenin sağ koludur.
 
 Görünmeyen nokta (örn. kol arkada kalmış) `occluded` işaretlenir, silinmez — Model 3 nokta sayısını sabit bekler.
+Kadraj dışında kalan nokta, fotoğrafın en yakın kenarına konur ve o da `occluded` işaretlenir.
+
+Yakası hiç görünmeyen tişört görseli setten çıkarılır.
 
 **Her iskelet, ait olduğu maskeyle aynı gruba alınır** (şekilleri seçip <kbd>G</kbd>). Bir
 görselde birden çok kıyafet varsa gruplama olmadan hangi noktaların hangi maskeye ait olduğu
@@ -348,6 +361,7 @@ Dışa aktarılan dosya: `etiketli/<bolum>/annotations.json`
 
 ## 7. Kalite kontrol
 
+- Bir türü toplayan kişi ile etiketleyen kişi farklıdır; ikinci göz, toplama hatalarını da yakalar.
 - Her üye kendi etiketlediğinin **%10'unu** başka bir üyeye çapraz kontrol ettirir.
 - İlk 50 görsel üçü birlikte etiketlenir; sınırda kalan durumlar burada konuşulur ve bu belgeye eklenir.
 - Anlaşmazlık ölçütü: aynı 20 görseli üç kişi ayrı ayrı etiketler, maske mIoU'su %85'in altındaysa kurallar netleştirilir.
