@@ -19,7 +19,8 @@ Hangi görselleri, nereden, nasıl toplayacağımız ve CVAT'ta nasıl etiketley
 | **Kendi setimiz** | 60–90 kendi kıyafetimiz, mezurayla ölçülmüş | Uçtan uca ölçü doğrulama | Kendimiz çekeriz |
 | **Kendi setimiz** | 300–500 beden tablosu | Ölçü çözücü testi | Ürün sayfasından |
 
-Hazır modeller (CLIP, SAM, rembg) yalnızca kıyaslama içindir; eğitim verisi üretmezler.
+Hazır modeller (CLIP, SAM, rembg) kıyaslama içindir. Maskeler SAM ya da klasik görüntü işleme
+(GrabCut) ön etiketiyle çıkarılabilir; her biri gözle kontrol edilip düzeltilir.
 
 ### Hedef dağılım (kendi setimiz)
 
