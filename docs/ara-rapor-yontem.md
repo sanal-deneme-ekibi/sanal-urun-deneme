@@ -85,12 +85,12 @@ Tişört için 7 nokta: `yaka_orta`, `omuz_sol`, `omuz_sag`, `kol_sol`, `kol_sag
   üzerinden yapar. Sıra bağımlılığı sessiz bir hata kaynağıdır: yanlış sıralanmış noktalar
   desen bükmeyi yanlış yere oturtur ve bu ancak görsel sonuçta fark edilir.
 
-### 2.4 Model 4
+### 2.4 Beden uygunluğu neden model değil
 
-> **Eksik.** Dördüncü model depodaki hiçbir belgede tanımlı değil. Rapora girmeden önce
-> ekipçe karara bağlanması gerekiyor: hangi görevi yapacak (fotoğraftan vücut ölçüsü kestirimi
-> mi, desen bükme ağı mı, başka bir şey mi), hangi dönemde, hangi veriyle. Bu taslakta
-> uydurulmadı.
+Planda isteğe bağlı duran dördüncü model (dar / uygun / bol tahmini) çıkarıldı. Böyle bir model,
+hangi kişinin hangi bedeni denediğini ve sonucun nasıl olduğunu gösteren gerçek deneme verisi
+gerektirir; projede bu veri yok. Karar beden tablosuna dayanan kurallarla veriliyor. İleride
+kullanıcı geri bildirimi toplanırsa model eklenebilir.
 
 ---
 
@@ -428,7 +428,7 @@ kalan setlerin listesi `ml/results/olcu-dogrulugu/rapor.md`'de.
 
 ## Rapora girmeden önce kapatılacaklar
 
-- [ ] **Model 4 tanımlanmalı** (bölüm 2.4) — ekip kararı gerekiyor, bu taslakta uydurulmadı
+- [x] Model 4 plandan çıkarıldı (bölüm 2.4), uygunluk kural tabanlı kaldı
 - [x] Tablo 1, #33'ün `ml/results/model1/` çıktısından dolduruldu
 - [x] Tablo 2, #34'ün `ml/results/` çıktısından dolduruldu
 - [ ] Ekip taslağı okumalı (3B tarafı Tuğçe tarafından 4. bölüm olarak yazıldı; 1. bölümdeki

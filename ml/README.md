@@ -5,7 +5,9 @@
 | 1 | Kıyafet türü sınıflandırma | EfficientNet-B0 / MobileNetV3 | doğruluk, F1 |
 | 2 | Segmentasyon | U-Net / YOLOv8-seg | mIoU, Dice |
 | 3 | Anahtar noktalar | YOLOv8-pose | nokta hatası, PCK |
-| 4 | Uygunluk (isteğe bağlı) | Gradient boosting / MLP | doğruluk |
+
+Beden uygunluğu (dar / uygun / bol) için model eğitilmiyor: gerçek deneme verisi olmadığı için
+karar beden tablosundan kuralla veriliyor. İleride kullanıcı geri bildirimiyle model eklenebilir.
 
 Kıyaslama (baseline): CLIP, SAM, rembg.
 
