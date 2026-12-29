@@ -159,6 +159,7 @@ data/
 datasets/
 ml/runs/
 ml/wandb/
+services/ai/models/
 *.ckpt
 
 # Python

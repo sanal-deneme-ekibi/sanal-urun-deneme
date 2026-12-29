@@ -3,12 +3,19 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
+import model1
 from main import AZAMI_BOYUT, TURLER, app
 
 istemci = TestClient(app)
 
 JPEG_BASI = b"\xff\xd8\xff\xe0"
 PNG_BASI = b"\x89PNG\r\n\x1a\n"
+
+
+@pytest.fixture(autouse=True)
+def modelsiz(monkeypatch):
+    """Bu dosya sözleşmeyi sınar; geliştiricide model yüklü olsa da sonuç değişmesin."""
+    monkeypatch.setattr(model1, "oturum", lambda: None)
 
 
 def gonder(icerik: bytes, ad: str = "urun.jpg", tur: str = "image/jpeg"):
@@ -22,7 +29,7 @@ def test_gecerli_jpeg_tur_doner():
     veri = yanit.json()
     assert veri["tur"] in TURLER
     assert 0.0 <= veri["guven"] <= 1.0
-    assert veri["model_hazir"] is False  # Model 1 eğitilene kadar sahte cevap
+    assert veri["model_hazir"] is False  # model yokken cevap sahte
 
 
 def test_gecerli_png_kabul_edilir():

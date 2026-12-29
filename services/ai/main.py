@@ -3,17 +3,19 @@
 Uç noktalar: sağlık kontrolü ve tür tahmini. Segmentasyon, anahtar nokta,
 desen bükme, link okuma ve OCR buraya eklenecek.
 
-Tür tahmini şu an SAHTE cevap döner: Model 1 henüz eğitilmedi (#33). Uç noktanın
-sözleşmesi şimdiden sabit, böylece arayüz bağlanabilir ve model gelince yalnızca
-`_tahmin_et` değişir.
+Tür tahminini Model 1 yapar (model1.py). Model dosyası depoda değildir; bulunamazsa
+servis yine çalışır ama cevap SAHTEDİR ve `model_hazir: false` döner.
 """
 
 import os
 from typing import Annotated
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+import model1
 
 SURUM = "0.1.0"
 
@@ -51,8 +53,8 @@ class SaglikYaniti(BaseModel):
 
 class TurYaniti(BaseModel):
     tur: str = Field(description="tisort | pantolon | gomlek | elbise | etek")
-    guven: float = Field(ge=0.0, le=1.0, description="0–1; model eğitilmeden önce 0.0")
-    model_hazir: bool = Field(description="false ise cevap sahtedir, Model 1 henüz yok")
+    guven: float = Field(ge=0.0, le=1.0, description="0–1; model yüklü değilse 0.0")
+    model_hazir: bool = Field(description="false ise cevap sahtedir, model dosyası yüklü değil")
 
 
 @app.get("/health", response_model=SaglikYaniti, summary="Servis ayakta mı?")
@@ -73,12 +75,18 @@ def _gorseli_dogrula(gorsel: UploadFile, icerik: bytes) -> None:
 
 
 def _tahmin_et(icerik: bytes) -> tuple[str, float, bool]:
-    """Model 1 gelince burası değişir; uç noktanın sözleşmesi aynı kalır.
+    """Model yüklüyse gerçek tahmin; değilse ilk tür ve 0 güven.
 
-    Şimdilik hep ilk türü ve 0 güveni döner. Rastgele tür dönmüyoruz: arayüzü
-    yazan kişi sahte cevabı gerçek sanmasın.
+    Model yokken rastgele tür dönmüyoruz: arayüzü yazan kişi sahte cevabı gerçek sanmasın.
     """
-    return TURLER[0], 0.0, False
+    model = model1.oturum()
+    if model is None:
+        return TURLER[0], 0.0, False
+    try:
+        tur, guven = model1.tahmin_et(model, icerik)
+    except model1.BozukGorsel as hata:
+        raise HTTPException(400, str(hata)) from hata
+    return tur, guven, True
 
 
 # 400 yanıtını OpenAPI'ye de yazıyoruz; yoksa /docs sayfasında "Undocumented" görünüyor ve
@@ -99,5 +107,6 @@ HATA_YANITLARI = {
 async def tur(gorsel: Annotated[UploadFile, File(description="JPEG veya PNG, en çok 5 MB")]) -> TurYaniti:
     icerik = await gorsel.read()
     _gorseli_dogrula(gorsel, icerik)
-    tahmin, guven, hazir = _tahmin_et(icerik)
+    # Hesap işlemciyi meşgul eder; ayrı iş parçacığında çalışsın ki diğer istekler beklemesin.
+    tahmin, guven, hazir = await run_in_threadpool(_tahmin_et, icerik)
     return TurYaniti(tur=tahmin, guven=guven, model_hazir=hazir)
