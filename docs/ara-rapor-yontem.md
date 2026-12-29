@@ -8,8 +8,8 @@ Kaynak belgeler: [`ml/veri-protokolu.md`](../ml/veri-protokolu.md) ·
 
 > **Sayılar hakkında:** bu taslakta yer alan ölçüm sonuçları yalnızca çalıştırılıp
 > kaydedilmiş olanlardır. Ölçü doğruluğu testi (#34) çalıştı, Tablo 2 sonuçlarını
-> `ml/results/olcu-dogrulugu/rapor.md`'den alıyor. Model 1 metrikleri (#33) henüz yok; Tablo 1
-> `ml/results/` altındaki gerçek çıktılarla doldurulacak, buraya tahmini değer yazılmayacak.
+> `ml/results/olcu-dogrulugu/rapor.md`'den alıyor. Model 1 metrikleri (#33) ve Tablo 1
+> `ml/results/model1/rapor.md`'den geliyor.
 
 ---
 
@@ -39,14 +39,16 @@ uygunluğu, servis sözleşmesi ve veri tabanı şeması. 4. ve 5. adımlar ikin
 ### 2.1 Model 1 — tür sınıflandırma
 
 Beş sınıflı sınıflandırma. Mimari olarak **EfficientNet-B0** (alternatif: MobileNetV3)
-seçildi; önceden eğitilmiş ağırlıklarla başlatılıp DeepFashion2 ile ön eğitim, kendi
-setimizle ince ayar yapılacak.
+seçildi; ImageNet ağırlıklarıyla başlatılıp kendi setimizle ince ayar yapıldı. Planlanan
+DeepFashion2 ön eğitimi, kendi setimizle alınan sonuç yeterli bulunduğu için yapılmadı.
+Eğitim iki aşamalı: 5 epoch yalnızca yeni sınıflandırma katmanı, 25 epoch ağın tamamı.
+Modelin site zeminini öğrenmemesi için eğitimde maskenin dışı rastgele renge boyandı.
 
 Modelin gördüğü girdi **görselin tamamı değil, kırpılmış üründür**. Kırpma, segmentasyon
 maskesinin sınırlayıcı kutusundan %5 pay bırakılarak üretilir (`ml/scripts/kirp.py`). Bu
-seçimin gerekçesi: bir manken fotoğrafında hem tişört hem pantolon bulunur; kırpma sayesinde
-tek fotoğraf iki ayrı eğitim örneği verir ve iki sınıf birbirine karışmaz. Çalışma zamanında
-kullanıcı tek ürün yüklediği için görselin tamamı zaten o ürünün kırpılmış hâlidir.
+seçimin gerekçesi: bir insanlı fotoğrafta hem tişört hem pantolon bulunur; kırpma etiketlenmeyen
+diğer giysilerin çoğunu dışarıda bırakır. Çalışma zamanında da ürün kırpılmalıdır: kırpılmadan
+verilen insanlı görsellerde doğruluk 27/31'den 19/31'e düştü.
 
 Sınıf tanımı kumaş ya da kol uzunluğuna değil tek bir yapısal kurala bağlandı: **boydan boya
 düğme sırası ve yakası olan üst `gomlek`, olmayan `tisort`.** Polo yaka, kazak ve uzun kollu
@@ -56,7 +58,7 @@ etiketleyiciler arası tutarlılık: üç kişi etiketlediği için öznel sın�
 gürültü üretir.
 
 **Kıyas:** CLIP, eğitimsiz ve sıfır örnekli. Karşılaştırmada doğruluk tek başına değil,
-**çıkarım süresi (ms) ve model boyutu (MB)** de raporlanacak.
+**çıkarım süresi (ms) ve model boyutu (MB)** de raporlanıyor (Tablo 1).
 
 ### 2.2 Model 2 — segmentasyon
 
@@ -348,8 +350,8 @@ anlamına geliyordu.
 ## 7. Servis ve veri tabanı
 
 **Servis.** Yapay zekâ tarafı FastAPI ile ayrı bir servis olarak yazıldı. İlk uç nokta
-`POST /tur`: görsel yüklenir, tür ve güven değeri döner. Model 1 henüz eğitilmediği için
-cevap şu an sahte; yanıt `model_hazir: false` alanını taşıyor, böylece arayüz cevabın gerçek
+`POST /tur`: görsel yüklenir, tür ve güven değeri döner. Model 1 eğitildi ama servise
+henüz bağlanmadı, cevap şu an sahte; yanıt `model_hazir: false` alanını taşıyor, böylece arayüz cevabın gerçek
 olmadığını biliyor. Bu sıralama bilinçli: **sözleşme modelden önce sabitlendi**, arayüz uca
 baştan bağlanabildi ve model gelince yalnızca içi değişecek. Dosya türü ve boyut denetimi
 (5 MB sınırı) var, hatalar 400 ile dönüyor.
@@ -385,17 +387,18 @@ Bundan çıkan deneyler:
 
 ## 9. Ölçülebilir sonuçlar
 
-> Tablo 1 #33 çalıştıktan sonra `ml/results/` altındaki çıktıdan alınacak; buraya elle sayı
-> yazılmayacak. Tablo 2 #34'ün çıktısından (`ml/results/olcu-dogrulugu/rapor.md`) alındı.
+> Tablo 1 #33'ün çıktısından (`ml/results/model1/rapor.md`), Tablo 2 #34'ün çıktısından (`ml/results/olcu-dogrulugu/rapor.md`) alındı.
 
 **Tablo 1 — Model 1 ve CLIP kıyası** (ayrılmış test bölümü)
 
 | Model | Doğruluk | F1 (makro) | Çıkarım süresi (ms) | Boyut (MB) |
 |---|---|---|---|---|
-| EfficientNet-B0 | — | — | — | — |
-| CLIP (sıfır örnekli) | — | — | — | — |
+| EfficientNet-B0 | %91,4 (64/70) | 0,911 | 43 | 16 |
+| CLIP ViT-B/32 (sıfır örnekli) | %87,1 (61/70) | 0,874 | 145 | 605 |
 
-Karışıklık matrisi ayrıca verilecek.
+%95 güven aralıkları (ürün bazlı bootstrap): %85–%97 ve %80–%94. Aralıklar örtüştüğü için
+doğrulukta üstünlük iddia edilmiyor; fark boyut ve sürede. Karışıklık matrisi, zemin ve kırpma
+deneyleri `ml/results/model1/rapor.md`'de.
 
 **Tablo 2 — Ölçü doğruluğu** (ANSUR II'den 20 gerçek kişi: 10 kadın, 10 erkek)
 
@@ -426,7 +429,7 @@ kalan setlerin listesi `ml/results/olcu-dogrulugu/rapor.md`'de.
 ## Rapora girmeden önce kapatılacaklar
 
 - [ ] **Model 4 tanımlanmalı** (bölüm 2.4) — ekip kararı gerekiyor, bu taslakta uydurulmadı
-- [ ] Tablo 1, #33 çalıştıktan sonra `ml/results/` çıktısından doldurulmalı
+- [x] Tablo 1, #33'ün `ml/results/model1/` çıktısından dolduruldu
 - [x] Tablo 2, #34'ün `ml/results/` çıktısından dolduruldu
 - [ ] Ekip taslağı okumalı (3B tarafı Tuğçe tarafından 4. bölüm olarak yazıldı; 1. bölümdeki
       4. ve 5. adımların anlatımı bununla uyumlu)
