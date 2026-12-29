@@ -36,7 +36,7 @@ kodlayıcıya aittir.
 ## Sınırlar
 
 Test bölümü küçük ve eğitimle aynı sitelerden. Kullanıcının kendi çektiği fotoğrafta ölçüm
-yapılmadı. Kırpma kutusu maskeden geliyor; elle kırpma bu kadar düzgün olmayabilir.
+yapılmadı. Kırpma kutusu maskeden geliyor; uygulamada maske yok.
 
 Model dosyası (`model1.onnx`, 16,6 MB) depoda değil, `veri-seti/model1/` altındadır. Ön işleme
 bilgisi `model1-bilgi.json`, tek tek tahminler `metrikler.json` içindedir.
