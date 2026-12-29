@@ -1,0 +1,783 @@
+{
+ "tohum": 42,
+ "turler": [
+  "tisort",
+  "pantolon",
+  "gomlek",
+  "elbise",
+  "etek"
+ ],
+ "pytorch": "2.14.1+cu130",
+ "egitim_cihazi": "cuda",
+ "deneme": false,
+ "sayilar": {
+  "train": 216,
+  "val": 59,
+  "test": 70
+ },
+ "urunler": {
+  "train": 149,
+  "val": 37,
+  "test": 43
+ },
+ "saklanan_epoch": 24,
+ "gecmis": [
+  {
+   "egitim_kaybi": 1.4426801292984575,
+   "val_kaybi": 1.2226877212524414,
+   "val_dogruluk": 0.7627118825912476
+  },
+  {
+   "egitim_kaybi": 1.1502654817369249,
+   "val_kaybi": 1.0050063133239746,
+   "val_dogruluk": 0.8135592937469482
+  },
+  {
+   "egitim_kaybi": 0.946669238585013,
+   "val_kaybi": 0.8868339657783508,
+   "val_dogruluk": 0.8305084705352783
+  },
+  {
+   "egitim_kaybi": 0.9013951442859791,
+   "val_kaybi": 0.8414856791496277,
+   "val_dogruluk": 0.8474576473236084
+  },
+  {
+   "egitim_kaybi": 0.8732571866777208,
+   "val_kaybi": 0.835051953792572,
+   "val_dogruluk": 0.8474576473236084
+  },
+  {
+   "egitim_kaybi": 1.2805037630928888,
+   "val_kaybi": 0.8952580094337463,
+   "val_dogruluk": 0.7627118825912476
+  },
+  {
+   "egitim_kaybi": 1.140717488748056,
+   "val_kaybi": 0.8391983509063721,
+   "val_dogruluk": 0.7288135886192322
+  },
+  {
+   "egitim_kaybi": 0.9844498104519315,
+   "val_kaybi": 0.7383348941802979,
+   "val_dogruluk": 0.7966101765632629
+  },
+  {
+   "egitim_kaybi": 0.8632518097206399,
+   "val_kaybi": 0.6544318795204163,
+   "val_dogruluk": 0.8474576473236084
+  },
+  {
+   "egitim_kaybi": 0.7695567740334405,
+   "val_kaybi": 0.5942721962928772,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.7192075031775015,
+   "val_kaybi": 0.5354779362678528,
+   "val_dogruluk": 0.8644067645072937
+  },
+  {
+   "egitim_kaybi": 0.6696937768547623,
+   "val_kaybi": 0.4927367568016052,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.6115245156817966,
+   "val_kaybi": 0.46270519495010376,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5732940435409546,
+   "val_kaybi": 0.4463352859020233,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5840392929536325,
+   "val_kaybi": 0.44250982999801636,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5407081776195102,
+   "val_kaybi": 0.4336515963077545,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.5385847191015879,
+   "val_kaybi": 0.4198091924190521,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5004762521496525,
+   "val_kaybi": 0.42089569568634033,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.5257191304807309,
+   "val_kaybi": 0.41149649024009705,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.5355086591508653,
+   "val_kaybi": 0.4043317437171936,
+   "val_dogruluk": 0.8813559412956238
+  },
+  {
+   "egitim_kaybi": 0.5044719080130259,
+   "val_kaybi": 0.4032677114009857,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.4874380716571101,
+   "val_kaybi": 0.40221312642097473,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5011695203957734,
+   "val_kaybi": 0.3921195864677429,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.5023142408441614,
+   "val_kaybi": 0.3910180628299713,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.482298250551577,
+   "val_kaybi": 0.39430418610572815,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.4905196163389418,
+   "val_kaybi": 0.39532047510147095,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.48592964587388215,
+   "val_kaybi": 0.39808282256126404,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.4826250871022542,
+   "val_kaybi": 0.39313867688179016,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.49124259418911403,
+   "val_kaybi": 0.39286887645721436,
+   "val_dogruluk": 0.8983050584793091
+  },
+  {
+   "egitim_kaybi": 0.4980186731727035,
+   "val_kaybi": 0.39427220821380615,
+   "val_dogruluk": 0.8983050584793091
+  }
+ ],
+ "sonuc": {
+  "EfficientNet-B0 (bizim)": {
+   "dogruluk": 0.9142857142857143,
+   "aralik": [
+    0.8450704225352113,
+    0.9714285714285714
+   ],
+   "f1_makro": 0.9113095238095239,
+   "sure_ms_cpu": 43.12405299992861,
+   "boyut_mb": 16.055812
+  },
+  "CLIP ViT-B/32 (sıfır örnekli)": {
+   "dogruluk": 0.8714285714285714,
+   "aralik": [
+    0.7971014492753623,
+    0.9403204565408252
+   ],
+   "f1_makro": 0.8738443256090314,
+   "sure_ms_cpu": 144.89749500012294,
+   "boyut_mb": 605.109252
+  }
+ },
+ "rapor": {
+  "tisort": {
+   "precision": 0.9285714285714286,
+   "recall": 0.8125,
+   "f1-score": 0.8666666666666667,
+   "support": 16.0
+  },
+  "pantolon": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1-score": 1.0,
+   "support": 16.0
+  },
+  "gomlek": {
+   "precision": 0.7142857142857143,
+   "recall": 0.9090909090909091,
+   "f1-score": 0.8,
+   "support": 11.0
+  },
+  "elbise": {
+   "precision": 0.9090909090909091,
+   "recall": 1.0,
+   "f1-score": 0.9523809523809523,
+   "support": 10.0
+  },
+  "etek": {
+   "precision": 1.0,
+   "recall": 0.8823529411764706,
+   "f1-score": 0.9375,
+   "support": 17.0
+  },
+  "accuracy": 0.9142857142857143,
+  "macro avg": {
+   "precision": 0.9103896103896105,
+   "recall": 0.9207887700534758,
+   "f1-score": 0.9113095238095239,
+   "support": 70.0
+  },
+  "weighted avg": {
+   "precision": 0.9257884972170686,
+   "recall": 0.9142857142857143,
+   "f1-score": 0.9161139455782314,
+   "support": 70.0
+  }
+ },
+ "gorunum": {
+  "duz": [
+   37,
+   39
+  ],
+  "insan": [
+   27,
+   31
+  ]
+ },
+ "zemin_testi": {
+  "DeFacto zemini": {
+   "renk": [
+    247,
+    244,
+    239
+   ],
+   "dogruluk": 0.9714285714285714,
+   "ayni_cevap": 0.9142857142857143
+  },
+  "Koton zemini": {
+   "renk": [
+    247,
+    247,
+    247
+   ],
+   "dogruluk": 0.9714285714285714,
+   "ayni_cevap": 0.9142857142857143
+  },
+  "beyaz": {
+   "renk": [
+    255,
+    255,
+    255
+   ],
+   "dogruluk": 0.9714285714285714,
+   "ayni_cevap": 0.9142857142857143
+  },
+  "koyu mavi": {
+   "renk": [
+    30,
+    50,
+    110
+   ],
+   "dogruluk": 0.9714285714285714,
+   "ayni_cevap": 0.9142857142857143
+  }
+ },
+ "tahminler": [
+  {
+   "ad": "pantolon_tr04_0010-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.9401781558990479,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0010.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.923798143863678,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0011-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8065222501754761,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0011.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8867954611778259,
+   "clip": "etek"
+  },
+  {
+   "ad": "pantolon_tr04_0013-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8350726366043091,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0013.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8570993542671204,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0014-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.925821840763092,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0014.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.89105224609375,
+   "clip": "tisort"
+  },
+  {
+   "ad": "pantolon_tr04_0015-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.9065843820571899,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0015.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8085682988166809,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0017-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.9269532561302185,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0017.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.84501051902771,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "pantolon_tr04_0024.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.9264442324638367,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0030.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.8420300483703613,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0036-2.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.921061098575592,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "pantolon_tr04_0036.jpg",
+   "gercek": "pantolon",
+   "model1": "pantolon",
+   "guven": 0.913397490978241,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr03_0001.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.734946608543396,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0004-2.jpg",
+   "gercek": "tisort",
+   "model1": "gomlek",
+   "guven": 0.39182764291763306,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0004.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.6781091094017029,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0006-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.7348878383636475,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0006.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.8262433409690857,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0008-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.9519574642181396,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0008.jpg",
+   "gercek": "tisort",
+   "model1": "gomlek",
+   "guven": 0.4498450458049774,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0010-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.9101926684379578,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0010.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.7079567909240723,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0021.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.7436841130256653,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0031-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.5511553287506104,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0031.jpg",
+   "gercek": "tisort",
+   "model1": "gomlek",
+   "guven": 0.4609220027923584,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0036-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.9554654359817505,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0036.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.9355637431144714,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0037-2.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.9683816432952881,
+   "clip": "tisort"
+  },
+  {
+   "ad": "tisort_tr04_0037.jpg",
+   "gercek": "tisort",
+   "model1": "tisort",
+   "guven": 0.8209906816482544,
+   "clip": "tisort"
+  },
+  {
+   "ad": "elbise_tr01_0012.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.9193670153617859,
+   "clip": "elbise"
+  },
+  {
+   "ad": "elbise_tr01_0014.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.8789807558059692,
+   "clip": "elbise"
+  },
+  {
+   "ad": "elbise_tr01_0031.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.7438300251960754,
+   "clip": "elbise"
+  },
+  {
+   "ad": "elbise_tr01_0032.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.9080201387405396,
+   "clip": "elbise"
+  },
+  {
+   "ad": "gomlek_tr01_0002.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.9451738595962524,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr01_0016.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.9302154779434204,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr01_0020.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.8732062578201294,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr01_0023.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.889727771282196,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr01_0047.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.8062746524810791,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "elbise_tr02_0004-2.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.9312943816184998,
+   "clip": "elbise"
+  },
+  {
+   "ad": "elbise_tr02_0004.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.959184467792511,
+   "clip": "etek"
+  },
+  {
+   "ad": "elbise_tr02_0013-2.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.820258617401123,
+   "clip": "elbise"
+  },
+  {
+   "ad": "elbise_tr02_0013.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.8065381646156311,
+   "clip": "elbise"
+  },
+  {
+   "ad": "gomlek_tr02_0002-2.jpg",
+   "gercek": "gomlek",
+   "model1": "tisort",
+   "guven": 0.4511388838291168,
+   "clip": "tisort"
+  },
+  {
+   "ad": "gomlek_tr02_0002.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.6110401749610901,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr02_0008-2.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.7000029683113098,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr02_0008.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.6994205117225647,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "elbise_tr02_0014-2.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.36530110239982605,
+   "clip": "tisort"
+  },
+  {
+   "ad": "elbise_tr02_0014.jpg",
+   "gercek": "elbise",
+   "model1": "elbise",
+   "guven": 0.5311806797981262,
+   "clip": "elbise"
+  },
+  {
+   "ad": "gomlek_tr01_0042.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.8784523606300354,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "gomlek_tr01_0053.jpg",
+   "gercek": "gomlek",
+   "model1": "gomlek",
+   "guven": 0.8279418349266052,
+   "clip": "gomlek"
+  },
+  {
+   "ad": "etek_tr01_0001-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.8473846316337585,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0001.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.47517701983451843,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0005-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.916480541229248,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0005.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.7931106090545654,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0022-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.9474353790283203,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0022.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.5596187710762024,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0024.jpg",
+   "gercek": "etek",
+   "model1": "elbise",
+   "guven": 0.483550101518631,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0025-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.9279450178146362,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0025.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.5756413340568542,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr01_0026-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.5253656506538391,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "etek_tr01_0026.jpg",
+   "gercek": "etek",
+   "model1": "gomlek",
+   "guven": 0.42108675837516785,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr02_0005-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.8666855692863464,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr02_0005.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.749191164970398,
+   "clip": "pantolon"
+  },
+  {
+   "ad": "etek_tr02_0009-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.876743495464325,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr02_0009.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.8426617980003357,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr02_0010-2.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.8440698981285095,
+   "clip": "etek"
+  },
+  {
+   "ad": "etek_tr02_0010.jpg",
+   "gercek": "etek",
+   "model1": "etek",
+   "guven": 0.8426567912101746,
+   "clip": "etek"
+  }
+ ]
+}
