@@ -350,10 +350,9 @@ anlamına geliyordu.
 ## 7. Servis ve veri tabanı
 
 **Servis.** Yapay zekâ tarafı FastAPI ile ayrı bir servis olarak yazıldı. İlk uç nokta
-`POST /tur`: görsel yüklenir, tür ve güven değeri döner. Model 1 eğitildi ama servise
-henüz bağlanmadı, cevap şu an sahte; yanıt `model_hazir: false` alanını taşıyor, böylece arayüz cevabın gerçek
-olmadığını biliyor. Bu sıralama bilinçli: **sözleşme modelden önce sabitlendi**, arayüz uca
-baştan bağlanabildi ve model gelince yalnızca içi değişecek. Dosya türü ve boyut denetimi
+`POST /tur`: görsel yüklenir, Model 1 tür ve güven değeri döner. Model dosyası yüklü değilse servis
+yine çalışır, cevap sahtedir ve yanıttaki `model_hazir: false` bunu belirtir. **Sözleşme modelden
+önce sabitlendiği için** model bağlanırken değişmedi. Dosya türü ve boyut denetimi
 (5 MB sınırı) var, hatalar 400 ile dönüyor.
 
 **Veri tabanı.** PostgreSQL (Supabase). Beş tablo: kullanıcı profilleri, ölçüler, ürünler,

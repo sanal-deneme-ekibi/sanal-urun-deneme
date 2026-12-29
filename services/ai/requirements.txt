@@ -3,3 +3,7 @@ uvicorn[standard]==0.34.0
 pydantic==2.10.4
 # Dosya yükleme (POST /tur) için gerekli; FastAPI multipart'ı bununla okur.
 python-multipart==0.0.20
+# Model 1 (POST /tur). onnxruntime eğitim kütüphanesi PyTorch'a gerek bırakmaz.
+onnxruntime>=1.22,<2
+numpy>=2,<3
+pillow>=11.3,<13
