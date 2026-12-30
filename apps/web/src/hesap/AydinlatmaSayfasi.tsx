@@ -17,6 +17,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     maddeler: [
       'Kamera görüntüsü cihazında işlenir, hiçbir sunucuya gönderilmez.',
       'Çektiğin fotoğraflar ve Denemelerim yalnızca bu cihazda, tarayıcının deposunda durur; hesaba yüklenmez.',
+      'Ürün eklerken yüklediğin ürün fotoğrafı, türünü tanımak için yapay zekâ servisimize gönderilir; orada kaydedilmez, tahmin bitince silinir.',
     ],
   },
   {

@@ -12,12 +12,15 @@ import BedenTablosuGirisi from './BedenTablosuGirisi'
 import { metindenOku, metneCevir, tabloDenetle, tabloTemizle } from './bedenTablosu'
 import type { MetinSatiri } from './bedenTablosu'
 import { ORNEK_BEDENLER } from '../uygunluk/ornekBedenler'
+import { turOnerisi, turSor } from './turTahmini'
+import type { TurOnerisi } from './turTahmini'
 
 const TURLER = [
   { ad: 'Tişört', hazir: true },
   { ad: 'Gömlek', hazir: false },
   { ad: 'Pantolon', hazir: false },
   { ad: 'Elbise', hazir: false },
+  { ad: 'Etek', hazir: false },
 ]
 
 export default function UrunEkleSayfasi() {
@@ -32,6 +35,8 @@ export default function UrunEkleSayfasi() {
   const [arkaAyni, setArkaAyni] = useState(urun?.arkaAyni ?? false)
   const [zeminTemizle, setZeminTemizle] = useState(urun?.zeminTemizle ?? true)
   const [hata, setHata] = useState<string | null>(null)
+  // Yapay zekâ servisinin tür önerisi (yalnızca öneri; servis yoksa hiç görünmez)
+  const [oneri, setOneri] = useState<{ foto: string; oneri: TurOnerisi } | null>(null)
   const [tablo, setTablo] = useState<MetinSatiri[]>(() => metneCevir(urun?.bedenler ?? ORNEK_BEDENLER.tisort))
   const bedenler = tabloTemizle(metindenOku(tablo))
   const uyarilar = tabloDenetle(bedenler)
@@ -46,6 +51,17 @@ export default function UrunEkleSayfasi() {
       iptal = true
     }
   }, [foto])
+
+  // Yeni fotoğraf gelince türünü sor; fotoğraf değişirse eski istek iptal edilir
+  useEffect(() => {
+    if (!foto) return
+    const iptal = new AbortController()
+    void turSor(foto, iptal.signal).then((y) => {
+      if (!iptal.signal.aborted) setOneri({ foto, oneri: turOnerisi(y) })
+    })
+    return () => iptal.abort()
+  }, [foto])
+  const gecerliOneri = oneri && oneri.foto === foto ? oneri.oneri : null
 
   // Kullanıcı rengi kendisi seçmediyse, kırpma değiştikçe baskın rengi yeniden bul
   useEffect(() => {
@@ -162,6 +178,17 @@ export default function UrunEkleSayfasi() {
               </span>
             ))}
           </div>
+          {gecerliOneri?.durum === 'hazir' && (
+            <p className="tur-oneri" data-durum="uygun" role="status">
+              Fotoğraftaki ürün <b>tişört</b> gibi görünüyor (%{gecerliOneri.yuzde}).
+            </p>
+          )}
+          {gecerliOneri?.durum === 'baska' && (
+            <p className="tur-oneri" data-durum="bol" role="status">
+              Fotoğraftaki ürün <b>{gecerliOneri.ad.toLocaleLowerCase('tr')}</b> gibi görünüyor (%{gecerliOneri.yuzde}). Şimdilik yalnızca
+              tişört deneyebilirsin; yine de devam edebilirsin.
+            </p>
+          )}
         </div>
 
         {foto && (
