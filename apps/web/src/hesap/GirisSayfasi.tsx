@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useHesap } from './HesapBaglami'
-import { epostaGecerli, hataMesaji } from './hesap'
+import { EN_AZ_SIFRE, epostaGecerli, hataMesaji, sifreGecerli } from './hesap'
+import SifreGucuGostergesi from './SifreGucuGostergesi'
 import { hesapsizSec } from './baslangic'
 
 type Sekme = 'giris' | 'kayit'
@@ -36,8 +37,6 @@ const ARTILAR = [
   },
 ]
 
-export const EN_AZ_SIFRE = 8
-
 export default function GirisSayfasi() {
   const hesap = useHesap()
   const git = useNavigate()
@@ -57,7 +56,7 @@ export default function GirisSayfasi() {
 
   const kayit = sekme === 'kayit'
   const gonderilebilir =
-    !bekliyor && epostaGecerli(eposta) && sifre.length >= (kayit ? EN_AZ_SIFRE : 1) && (!kayit || (ad.trim() && onay))
+    !bekliyor && epostaGecerli(eposta) && (kayit ? sifreGecerli(sifre) : sifre.length > 0) && (!kayit || (ad.trim() && onay))
 
   // Supabase tanımlı değilse (.env.local yok) bu sayfanın anlamı yok
   if (!hesap.hesapVar) return <Navigate to="/olculer" replace />
@@ -162,7 +161,8 @@ export default function GirisSayfasi() {
                   autoComplete={kayit ? 'new-password' : 'current-password'}
                   value={sifre}
                   onChange={(e) => setSifre(e.target.value)}
-                  placeholder={kayit ? `En az ${EN_AZ_SIFRE} karakter` : ''}
+                  placeholder={kayit ? `En az ${EN_AZ_SIFRE} karakter, harf ve rakam` : ''}
+                  aria-describedby={kayit ? 'sifre-kurallar' : undefined}
                 />
                 <button type="button" className="sifre-goster" onClick={() => setSifreGoster(!sifreGoster)} aria-label={sifreGoster ? 'Şifreyi gizle' : 'Şifreyi göster'}>
                   {sifreGoster
@@ -170,8 +170,10 @@ export default function GirisSayfasi() {
                     : simge(<><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>, 18)}
                 </button>
               </span>
-              {kayit && sifre.length > 0 && sifre.length < EN_AZ_SIFRE && (
-                <small className="alan-not">{EN_AZ_SIFRE - sifre.length} karakter daha</small>
+              {kayit && (
+                <div id="sifre-kurallar">
+                  <SifreGucuGostergesi sifre={sifre} eposta={eposta} />
+                </div>
               )}
             </div>
 
@@ -220,11 +222,13 @@ function YeniSifre() {
   const { sifreYenile } = useHesap()
   const git = useNavigate()
   const [sifre, setSifre] = useState('')
+  const [sifreGoster, setSifreGoster] = useState(false)
   const [hata, setHata] = useState<string>()
   const [bekliyor, setBekliyor] = useState(false)
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault()
+    if (!sifreGecerli(sifre)) return
     setBekliyor(true)
     setHata(undefined)
     try {
@@ -246,13 +250,30 @@ function YeniSifre() {
             <p>Bundan sonra bu şifreyle giriş yapacaksın.</p>
           </div>
           <form className="giris-form" onSubmit={gonder} noValidate>
-            <label className="alan">
-              <span>Yeni şifre</span>
-              <input type="password" autoComplete="new-password" value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={`En az ${EN_AZ_SIFRE} karakter`} />
-              {sifre.length > 0 && sifre.length < EN_AZ_SIFRE && <small className="alan-not">{EN_AZ_SIFRE - sifre.length} karakter daha</small>}
-            </label>
+            <div className="alan">
+              <label htmlFor="yeni-sifre">Yeni şifre</label>
+              <span className="sifre-kutu">
+                <input
+                  id="yeni-sifre"
+                  type={sifreGoster ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={sifre}
+                  onChange={(e) => setSifre(e.target.value)}
+                  placeholder={`En az ${EN_AZ_SIFRE} karakter, harf ve rakam`}
+                  aria-describedby="yeni-sifre-kurallar"
+                />
+                <button type="button" className="sifre-goster" onClick={() => setSifreGoster(!sifreGoster)} aria-label={sifreGoster ? 'Şifreyi gizle' : 'Şifreyi göster'}>
+                  {sifreGoster
+                    ? simge(<><path d="M3 3l18 18" /><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.6A15 15 0 0 0 3 12s4 6 9 6a9 9 0 0 0 3.4-.7" /></>, 18)
+                    : simge(<><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>, 18)}
+                </button>
+              </span>
+              <div id="yeni-sifre-kurallar">
+                <SifreGucuGostergesi sifre={sifre} />
+              </div>
+            </div>
             {hata && <div className="sonuc" data-durum="dar" role="alert"><p>{hata}</p></div>}
-            <button type="submit" className="dugme giris-gonder" disabled={bekliyor || sifre.length < EN_AZ_SIFRE}>
+            <button type="submit" className="dugme giris-gonder" disabled={bekliyor || !sifreGecerli(sifre)}>
               {bekliyor ? 'Bekleyin…' : 'Şifreyi kaydet'}
             </button>
           </form>

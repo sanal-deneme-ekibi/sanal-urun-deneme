@@ -1701,6 +1701,51 @@ details.acilir[open] > summary::after {
   color: var(--soluk);
   font-size: 12px;
 }
+.sifre-gucu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sifre-kurallar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--soluk);
+}
+.sifre-kurallar li {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.sifre-kurallar li[data-tamam='true'] {
+  color: var(--uygun);
+}
+.sifre-cubuk-satir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sifre-cubuk {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+  max-width: 180px;
+}
+.sifre-cubuk span {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--cizgi);
+}
+.sifre-cubuk-satir small {
+  font-size: 12px;
+  font-weight: 600;
+}
 .onay {
   display: flex;
   align-items: flex-start;
@@ -2178,4 +2223,14 @@ details.acilir[open] > summary::after {
   .kilit-kutu-dugmeler > * {
     flex: 1;
   }
+}
+
+/* Ekranda görünmez, ekran okuyucu okur */
+.gizli {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
