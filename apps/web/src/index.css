@@ -2234,3 +2234,23 @@ details.acilir[open] > summary::after {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Ürün ekle: yapay zekâ tür önerisi */
+.tur-oneri {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cizgi);
+}
+.tur-oneri[data-durum='uygun'] {
+  color: var(--uygun);
+  background: var(--uygun-zemin);
+  border-color: var(--uygun-cizgi);
+}
+.tur-oneri[data-durum='bol'] {
+  color: var(--bol);
+  background: var(--bol-zemin);
+  border-color: var(--bol-cizgi);
+}

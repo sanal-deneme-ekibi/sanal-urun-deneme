@@ -13,6 +13,19 @@ npm run dev
 
 İlk hedef: `assets/models/avatar_kadin.glb` dosyasını ekranda göstermek ve fareyle döndürmek.
 
+## Ortam değişkenleri (`apps/web/.env.local`)
+
+| Değişken | Ne için | Yoksa |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Hesap, profiller, ölçülerin hesapta saklanması | Uygulama hesapsız çalışır |
+| `VITE_AI_URL` | Yapay zekâ servisinin adresi (Ürün ekle'deki tür önerisi) | `http://localhost:8000` |
+
+Yalnızca anon (publishable) anahtar buraya yazılır; `service_role` anahtarı hiçbir zaman.
+
+Ürün ekle ekranı fotoğraf yüklenince servise `POST /tur` gönderir. Servis kapalıysa, model
+dosyası yüklü değilse (`model_hazir: false`) ya da güven 0,50'nin altındaysa öneri hiç
+görünmez; ekran eskisi gibi çalışır. Servisi açmak için `services/ai/README.md`.
+
 ## Testler
 
 ```bash
