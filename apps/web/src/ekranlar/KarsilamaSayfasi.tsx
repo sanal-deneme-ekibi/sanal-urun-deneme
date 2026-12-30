@@ -3,8 +3,10 @@
 // Tanıtım üst menüdeki markadan (/tanitim) her zaman açılabilir.
 
 import { Suspense, useMemo } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AltBilgi from '../bilesenler/AltBilgi'
+import { useGorununce } from '../bilesenler/useGorununce'
 import Viewer from '../viewer/Viewer'
 import Avatar from '../avatar/Avatar'
 import Kiyafet from '../kiyafet/Kiyafet'
@@ -66,6 +68,9 @@ export default function KarsilamaSayfasi() {
     tanitimiKapat()
     git(sonraki)
   }
+
+  // "Üç adımda dene" kartları kullanıcı aşağı kaydırınca sırayla belirsin
+  const { ref: adimlarRef, gorundu: adimlarGorundu } = useGorununce<HTMLDivElement>()
 
   return (
     <div className="karsilama">
@@ -138,9 +143,9 @@ export default function KarsilamaSayfasi() {
           <h2 id="nasil-baslik" style={{ fontSize: 28 }}>
             Üç adımda dene
           </h2>
-          <div className="adimlar">
+          <div className="adimlar" ref={adimlarRef} data-gorundu={adimlarGorundu}>
             {ADIMLAR.map((a, i) => (
-              <div key={a.baslik} className="adim cam">
+              <div key={a.baslik} className="adim cam sirali" style={{ '--sira': i } as CSSProperties}>
                 <span>0{i + 1}</span>
                 <h3 style={{ fontSize: 20 }}>{a.baslik}</h3>
                 <p>{a.metin}</p>
