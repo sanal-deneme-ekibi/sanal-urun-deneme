@@ -58,10 +58,13 @@ function TemaDugmesi() {
 function Marka() {
   return (
     <Link to="/tanitim" className="marka" title="Tanıtım sayfasına dön">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--vurgu)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {TISORT}
-      </svg>
-      Sanal Ürün Deneme
+      {/* Logodaki gibi: G işareti harfin yerine geçer, devamı yazı ("iySee"); her temada keskin kalsın diye yazı resim değil */}
+      <img src={`${import.meta.env.BASE_URL}giysee-isaret.png`} width="40" height="40" alt="" className="marka-isaret" />
+      <span className="marka-yazi" aria-label="GiySee">
+        <span aria-hidden="true">
+          iy<span className="marka-see">See</span>
+        </span>
+      </span>
     </Link>
   )
 }

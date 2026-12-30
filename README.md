@@ -1,4 +1,6 @@
-# Sanal Ürün Deneme Uygulaması
+# GiySee: Sanal Ürün Deneme Uygulaması
+
+> Almadan önce, kendi bedeninde gör.
 
 Yapay zekâ destekli sanal kıyafet ve gözlük deneme – bitirme projesi.
 
