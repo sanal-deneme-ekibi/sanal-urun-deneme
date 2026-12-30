@@ -69,7 +69,9 @@ export function hataMesaji(h: unknown): string {
   if (m.includes('invalid login credentials')) return 'E-posta ya da şifre hatalı.'
   if (m.includes('email not confirmed')) return 'E-postanı henüz doğrulamadın. Gelen kutundaki bağlantıya tıkla.'
   if (m.includes('user already registered') || m.includes('already been registered')) return 'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.'
-  if (m.includes('password should be at least') || m.includes('weak password')) return 'Şifre çok kısa ya da zayıf. En az 8 karakter kullan.'
+  if (m.includes('password should contain') || m.includes('should contain at least one character')) return 'Şifre en az bir harf ve bir rakam içermeli.'
+  if (m.includes('password should be at least') || m.includes('weak password') || m.includes('weak_password')) return 'Şifre çok kısa ya da zayıf. En az 8 karakter, harf ve rakam kullan.'
+  if (m.includes('same password') || m.includes('should be different')) return 'Yeni şifren eskisiyle aynı olamaz.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.'
   if (m.includes('invalid email') || m.includes('unable to validate email')) return 'E-posta adresi geçerli görünmüyor.'
   if (m.includes('failed to fetch') || m.includes('network')) return 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'
@@ -77,3 +79,51 @@ export function hataMesaji(h: unknown): string {
 }
 
 export const epostaGecerli = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
+
+// --- Şifre kuralları ---
+// Supabase'de de aynı kural açık: en az 8 karakter, en az bir harf ve bir rakam.
+// Burada kullanıcı yazarken gösterilir; asıl kontrolü yine sunucu yapar.
+
+export const EN_AZ_SIFRE = 8
+
+export type SifreKurallari = { uzunluk: boolean; harf: boolean; rakam: boolean }
+
+export function sifreKurallari(s: string): SifreKurallari {
+  return { uzunluk: s.length >= EN_AZ_SIFRE, harf: /\p{L}/u.test(s), rakam: /\d/.test(s) }
+}
+
+export const sifreGecerli = (s: string) => Object.values(sifreKurallari(s)).every(Boolean)
+
+// Sık kullanılan ve tahmin edilmesi kolay şifreler (küçük harfle, kurala uyanlar dahil)
+const BILINEN_SIFRELER = new Set([
+  '12345678', '123456789', '1234567890', 'password', 'password1', 'password123', 'qwerty123', 'qwerty12',
+  'abc12345', 'abcd1234', 'asdf1234', '1q2w3e4r', '1qaz2wsx', 'sifre123', 'şifre123', 'parola123',
+  'galatasaray1', 'fenerbahce1', 'besiktas1', 'trabzon61', 'iloveyou1', 'admin123', 'deneme123', 'merhaba123',
+])
+
+export type SifreGucu = { puan: 0 | 1 | 2 | 3 | 4; etiket: string }
+
+/**
+ * Kaba bir güç tahmini (0–4). Kural dışı şifre en fazla 1 alır. Uzunluk, büyük/küçük harf
+ * karışımı ve sembol puan kazandırır; bilinen şifreler, tek karakter tekrarı ve e-postanın
+ * kendisini içermek puanı düşürür.
+ */
+export function sifreGucu(s: string, eposta = ''): SifreGucu {
+  if (!s) return { puan: 0, etiket: '' }
+  const k = s.toLocaleLowerCase('tr')
+  const epostaAdi = eposta.split('@')[0]?.toLocaleLowerCase('tr') ?? ''
+  const zayif =
+    BILINEN_SIFRELER.has(k) ||
+    /^(.)\1+$/.test(s) ||
+    (epostaAdi.length >= 3 && k.includes(epostaAdi))
+  let puan = 0
+  if (sifreGecerli(s) && !zayif) {
+    puan = 2
+    if (s.length >= 12) puan++
+    if (/\p{Lu}/u.test(s) && /\p{Ll}/u.test(s)) puan++
+    if (/[^\p{L}\d]/u.test(s)) puan++
+    if (s.length >= 16) puan++
+  } else puan = s.length >= EN_AZ_SIFRE ? 1 : 0
+  const p = Math.min(4, puan) as SifreGucu['puan']
+  return { puan: p, etiket: ['Çok zayıf', 'Zayıf', 'Orta', 'İyi', 'Güçlü'][p] }
+}

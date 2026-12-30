@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aktarmaSorulsunMu, ayniOlculer, epostaGecerli, hataMesaji, satiraCevir, satirdanCevir, satirGecerli } from './hesap'
+import { aktarmaSorulsunMu, ayniOlculer, epostaGecerli, hataMesaji, satiraCevir, satirdanCevir, satirGecerli, sifreGecerli, sifreGucu, sifreKurallari } from './hesap'
 
 const V = { boy: 165, gogus: 92, bel: 70, kalca: 96 }
 
@@ -67,5 +67,38 @@ describe('epostaGecerli', () => {
     expect(epostaGecerli('derya@ornek.com')).toBe(true)
     expect(epostaGecerli('derya@ornek')).toBe(false)
     expect(epostaGecerli('a b@c.d')).toBe(false)
+  })
+})
+
+describe('şifre kuralları', () => {
+  it('8 karakter, harf ve rakam şart', () => {
+    expect(sifreGecerli('abcdefg1')).toBe(true)
+    expect(sifreGecerli('abc1')).toBe(false)
+    expect(sifreGecerli('abcdefgh')).toBe(false)
+    expect(sifreGecerli('12345678')).toBe(false)
+  })
+  it('Türkçe harfler de harf sayılır', () => {
+    expect(sifreKurallari('çğışöü12').harf).toBe(true)
+  })
+})
+
+describe('şifre gücü', () => {
+  it('boş şifrede gösterge yok', () => {
+    expect(sifreGucu('').etiket).toBe('')
+  })
+  it('kurala uymayan şifre zayıf kalır', () => {
+    expect(sifreGucu('abcdefgh').puan).toBeLessThanOrEqual(1)
+  })
+  it('bilinen şifre kurala uysa da zayıf', () => {
+    expect(sifreGucu('Sifre123').puan).toBeLessThanOrEqual(1)
+  })
+  it('e-postanın adını içeren şifre zayıf', () => {
+    expect(sifreGucu('derya2026', 'derya@ornek.com').puan).toBeLessThanOrEqual(1)
+  })
+  it('uzun ve karışık şifre güçlü', () => {
+    expect(sifreGucu('Kirmizi-Elma.2026').puan).toBe(4)
+  })
+  it('kurala uyan sade şifre orta', () => {
+    expect(sifreGucu('kitap2026').puan).toBe(2)
   })
 })
