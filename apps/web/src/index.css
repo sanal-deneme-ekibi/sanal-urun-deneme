@@ -301,11 +301,26 @@ table {
 }
 
 .sekmeler {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
   background: var(--kart);
+}
+/* Seçili sekmenin zemini: sekmeden sekmeye kayar (Menu.tsx: useKayanGosterge) */
+.sekme-gosterge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: var(--ters);
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.2s;
+  pointer-events: none;
 }
 
 .sekmeler a {
@@ -321,12 +336,16 @@ table {
   white-space: nowrap;
 }
 
+.sekmeler a {
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s;
+}
 .sekmeler a:hover {
   color: var(--yazi);
 }
 
 .sekmeler a.active {
-  background: var(--ters);
   color: var(--ters-yazi);
   font-weight: 600;
 }
@@ -568,8 +587,23 @@ table {
   text-decoration: none;
   box-shadow: 0 10px 30px var(--hale);
 }
-.dugme:hover {
+.dugme,
+.dugme-ikincil,
+.ikon-dugme {
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.dugme:hover:not(:disabled) {
   filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.dugme:active:not(:disabled),
+.dugme-ikincil:active:not(:disabled),
+.ikon-dugme:active {
+  transform: scale(0.98);
 }
 .dugme:disabled {
   opacity: 0.35;
@@ -911,6 +945,7 @@ details.acilir[open] > summary::after {
   gap: 16px;
 }
 .adim {
+  transition: transform 0.2s ease, border-color 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1065,6 +1100,9 @@ details.acilir[open] > summary::after {
     background: transparent;
     color: var(--yazi);
   }
+  .sekme-gosterge {
+    display: none;
+  }
   .sekmeler a.active svg {
     color: var(--vurgu);
   }
@@ -1202,6 +1240,74 @@ details.acilir[open] > summary::after {
   .panel-alt small {
     flex-basis: 100%;
   }
+}
+
+.adim:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Hareket: sayfa geçişi ve tema geçişi --- */
+.sayfa-gecis {
+  height: 100%;
+  animation: sayfa-gel 0.22s ease-out;
+}
+@keyframes sayfa-gel {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Tema değişirken renkler yumuşakça döner (tema.ts sınıfı 350 ms sonra kaldırır) */
+.tema-geciyor *,
+.tema-geciyor *::before,
+.tema-geciyor *::after {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease !important;
+}
+
+/* --- Alt bilgi ve bulunamadı sayfası --- */
+.alt-bilgi {
+  max-width: 1280px;
+  margin: 48px auto 0;
+  padding: 20px 24px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  border-top: 1px solid var(--cizgi);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soluk);
+}
+.alt-bilgi b {
+  color: var(--metin);
+}
+.alt-bilgi a {
+  color: var(--metin);
+}
+.bulunamadi {
+  max-width: 520px;
+  margin: 10vh auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.bulunamadi h1 {
+  margin: 0;
+}
+.bulunamadi p {
+  margin: 0 0 8px;
+  color: var(--metin);
+}
+.bulunamadi-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {

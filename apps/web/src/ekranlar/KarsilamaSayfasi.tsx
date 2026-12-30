@@ -4,6 +4,7 @@
 
 import { Suspense, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
+import AltBilgi from '../bilesenler/AltBilgi'
 import Viewer from '../viewer/Viewer'
 import Avatar from '../avatar/Avatar'
 import Kiyafet from '../kiyafet/Kiyafet'
@@ -151,6 +152,7 @@ export default function KarsilamaSayfasi() {
           </Link>
         </section>
       </div>
+      <AltBilgi />
     </div>
   )
 }
