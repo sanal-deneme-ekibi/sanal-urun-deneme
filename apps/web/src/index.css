@@ -2301,3 +2301,18 @@ details.acilir[open] > summary::after {
   background: var(--bol-zemin);
   border-color: var(--bol-cizgi);
 }
+
+/* ?fps ile açılan takip hızı sayacı (yalnızca ölçüm için) */
+.fps-sayaci {
+  /* Sol alt köşe: üstte durum yazısı ve kamera düğmeleri, alt ortada deklanşör var */
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 5;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #7cf5c4;
+  font: 600 12px/1.2 var(--kod-tipi, ui-monospace, monospace);
+  pointer-events: none;
+}

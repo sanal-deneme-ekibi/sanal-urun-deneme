@@ -159,7 +159,16 @@ export default function AksesuarSayfasi() {
   const turSec = (t: Tur) => {
     setDurum('yukleniyor')
     setHata(undefined)
-    setParametre(t === 'gozluk' ? {} : { tur: t }, { replace: true })
+    // Adresteki diğer ayarlar (ör. ?fps) korunur, yalnızca tur değişir
+    setParametre(
+      (once) => {
+        const p = new URLSearchParams(once)
+        if (t === 'gozluk') p.delete('tur')
+        else p.set('tur', t)
+        return p
+      },
+      { replace: true },
+    )
   }
   const durumDegisti = (d: TakipDurumu, mesaj?: string) => {
     setDurum(d)
