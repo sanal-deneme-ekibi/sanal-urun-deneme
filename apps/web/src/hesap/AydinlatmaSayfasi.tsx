@@ -2,6 +2,7 @@
 // İçerik raporun 6.2 bölümüyle aynı şeyi söyler; biri değişirse öteki de güncellenmeli.
 
 import { useNavigate } from 'react-router'
+import AltBilgi from '../bilesenler/AltBilgi'
 
 const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
   {
@@ -69,6 +70,7 @@ export default function AydinlatmaSayfasi() {
           </section>
         ))}
       </article>
+      <AltBilgi />
     </div>
   )
 }

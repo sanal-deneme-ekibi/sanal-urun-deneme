@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
 import type { ReactNode } from 'react'
 import { gorunenTema, temaOku, temaUygula } from './tema'
 import type { Tema } from './tema'
@@ -80,9 +80,33 @@ const KILIT = (
   </svg>
 )
 
+/**
+ * Seçili sekmenin arkasındaki zemin bir sekmeden diğerine kayarak geçer.
+ * Konumu seçili bağlantının ölçüsünden alınır; pencere ya da menü boyutu değişince yeniden ölçülür.
+ */
+function useKayanGosterge() {
+  const kutu = useRef<HTMLDivElement>(null)
+  const [stil, setStil] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const k = kutu.current
+    if (!k) return
+    const olc = () => {
+      const a = k.querySelector<HTMLElement>('a.active')
+      setStil(a ? { left: a.offsetLeft, top: a.offsetTop, width: a.offsetWidth, height: a.offsetHeight } : null)
+    }
+    olc()
+    const g = new ResizeObserver(olc)
+    g.observe(k)
+    return () => g.disconnect()
+  }, [pathname])
+  return { kutu, stil }
+}
+
 export default function Menu() {
   const { hesapVar, kullanici } = useHesap()
   const kilitli = (yol: string) => hesapVar && !kullanici && GIRIS_GEREKLI.has(yol)
+  const { kutu, stil } = useKayanGosterge()
   return (
     <>
       <header className="ust-serit">
@@ -95,7 +119,12 @@ export default function Menu() {
       <div className="menu-alan">
         <nav aria-label="Ana menü" className="menu cam">
           <Marka />
-          <div className="sekmeler">
+          <div className="sekmeler" ref={kutu}>
+            <span
+              className="sekme-gosterge"
+              aria-hidden="true"
+              style={stil ? { transform: `translate(${stil.left}px, ${stil.top}px)`, width: stil.width, height: stil.height } : { opacity: 0 }}
+            />
             {SEKMELER.map((s) => (
               <NavLink key={s.yol} to={s.yol}>
                 {s.simge}

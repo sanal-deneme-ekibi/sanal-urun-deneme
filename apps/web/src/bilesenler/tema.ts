@@ -16,6 +16,11 @@ export function temaOku(): Tema {
 
 export function temaUygula(t: Tema) {
   const kok = document.documentElement
+  // Renkler bir anda değil, kısa bir sürede dönsün (index.css: .tema-geciyor). Hareket azaltılmışsa atlanır.
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    kok.classList.add('tema-geciyor')
+    window.setTimeout(() => kok.classList.remove('tema-geciyor'), 350)
+  }
   if (t === 'otomatik') kok.removeAttribute('data-tema')
   else kok.setAttribute('data-tema', t)
   try {
