@@ -5,6 +5,8 @@ import { denemeleriGetir, denemeSil, depoVarMi, profileTasi, tarihYazisi, tumDen
 import { useHesap } from '../hesap/HesapBaglami'
 import type { Deneme } from './depo'
 import { fotoDosyaAdi, fotoKaydet, kaydetKisaYazi, kaydetYazisi } from '../bilesenler/foto'
+import Bildirim from '../bilesenler/Bildirim'
+import type { CSSProperties } from 'react'
 
 /** Her deneme için bir resim adresi; sayfadan çıkınca bellekten silinir */
 function useResimAdresleri(liste: Deneme[]) {
@@ -53,7 +55,7 @@ export default function DenemelerimSayfasi() {
 
   useEffect(() => {
     if (!mesaj) return
-    const t = setTimeout(() => setMesaj(undefined), 2500)
+    const t = setTimeout(() => setMesaj(undefined), 3500)
     return () => clearTimeout(t)
   }, [mesaj])
 
@@ -122,7 +124,7 @@ export default function DenemelerimSayfasi() {
           </div>
         )}
 
-        {mesaj && <div className="sahne-cip cam denemeler-mesaj" role="status">{mesaj}</div>}
+        <Bildirim mesaj={mesaj} />
 
         {liste && liste.length === 0 && !hata && (
           <div className="denemeler-bos">
@@ -134,8 +136,8 @@ export default function DenemelerimSayfasi() {
 
         {liste && liste.length > 0 && (
           <ul className="denemeler-izgara">
-            {liste.map((d) => (
-              <li key={d.id} className="deneme-kart">
+            {liste.map((d, i) => (
+              <li key={d.id} className="deneme-kart sirali" style={{ '--sira': Math.min(i, 8) } as CSSProperties}>
                 <button type="button" className="deneme-resim" onClick={() => setBuyuk(d)} aria-label="Büyüt">
                   <img src={adresler.get(d.id)} alt={`${TUR_ADI[d.tur]} denemesi, ${d.ayrinti}`} loading="lazy" />
                 </button>

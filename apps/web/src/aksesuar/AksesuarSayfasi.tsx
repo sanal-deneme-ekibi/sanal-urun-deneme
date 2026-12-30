@@ -12,6 +12,7 @@ import { Link } from 'react-router'
 import { dokunmatik, fotoDosyaAdi, fotoKaydet, kaydetYazisi } from '../bilesenler/foto'
 import { denemeEkle, depoHatasi, depoVarMi, VARSAYILAN_PROFIL } from '../denemeler/depo'
 import { useHesap } from '../hesap/HesapBaglami'
+import Bildirim from '../bilesenler/Bildirim'
 
 type Tur = 'gozluk' | 'yuzuk'
 type Cekim = { blob: Blob; tur: Tur; ayrinti: string }
@@ -72,13 +73,13 @@ export default function AksesuarSayfasi() {
   const [hata, setHata] = useState<string>()
   const [mm, setMm] = useState<number | null>(null)
   const fotoRef = useRef<FotoCek | null>(null)
-  const [fotoMesaj, setFotoMesaj] = useState<string>()
+  const [fotoMesaj, setFotoMesaj] = useState<{ metin: string; hata?: boolean }>()
   const [cekiliyor, setCekiliyor] = useState(false)
 
   // Mesaj birkaç saniye sonra kaybolsun
   useEffect(() => {
     if (!fotoMesaj) return
-    const t = setTimeout(() => setFotoMesaj(undefined), 2500)
+    const t = setTimeout(() => setFotoMesaj(undefined), 3500)
     return () => clearTimeout(t)
   }, [fotoMesaj])
 
@@ -125,11 +126,11 @@ export default function AksesuarSayfasi() {
     setCekiliyor(true)
     try {
       const blob = await cek()
-      if (!blob) return setFotoMesaj('Fotoğraf çekilemedi')
+      if (!blob) return setFotoMesaj({ metin: 'Fotoğraf çekilemedi', hata: true })
       setEklendi(false)
       setCekilen({ blob, adres: URL.createObjectURL(blob), tur, ayrinti })
     } catch {
-      setFotoMesaj('Fotoğraf çekilemedi')
+      setFotoMesaj({ metin: 'Fotoğraf çekilemedi', hata: true })
     } finally {
       setCekiliyor(false)
     }
@@ -139,7 +140,7 @@ export default function AksesuarSayfasi() {
     if (!cekilen) return
     const sonuc = await fotoKaydet(cekilen.blob, fotoDosyaAdi(cekilen.tur))
     if (sonuc === 'iptal') return
-    setFotoMesaj(sonuc === 'paylasildi' ? 'Fotoğraf paylaşıldı' : 'Fotoğraf cihazına indirildi')
+    setFotoMesaj({ metin: sonuc === 'paylasildi' ? 'Fotoğraf paylaşıldı' : 'Fotoğraf cihazına indirildi' })
     onizlemeKapat()
   }
 
@@ -149,7 +150,7 @@ export default function AksesuarSayfasi() {
       await denemeEkle({ tur: cekilen.tur, ayrinti: cekilen.ayrinti, foto: cekilen.blob, profil: aktifProfil?.id ?? VARSAYILAN_PROFIL })
       setEklendi(true)
     } catch (h) {
-      setFotoMesaj(depoHatasi(h))
+      setFotoMesaj({ metin: depoHatasi(h), hata: true })
       onizlemeKapat()
     }
   }
@@ -198,7 +199,7 @@ export default function AksesuarSayfasi() {
         )}
         <div className="sahne-cip cam kamera-cip" role="status">
           <span className="nokta" data-durum={nokta} />
-          {fotoMesaj ?? DURUM_YAZISI[tur][durum]}
+          {DURUM_YAZISI[tur][durum]}
         </div>
         <div className="sahne-araclar">
           <button type="button" aria-pressed={yon === 'on'} onClick={() => setYon('on')}>Ön kamera</button>
@@ -352,6 +353,7 @@ export default function AksesuarSayfasi() {
           </div>
         </div>
       </aside>
+      <Bildirim mesaj={fotoMesaj?.metin} tur={fotoMesaj?.hata ? 'hata' : 'basari'} />
     </div>
   )
 }

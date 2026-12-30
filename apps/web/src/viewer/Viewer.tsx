@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls, ContactShadows, Loader } from '@react-three/drei'
+import { OrbitControls, ContactShadows } from '@react-three/drei'
+import YuklemeGostergesi from './YuklemeGostergesi'
 import * as THREE from 'three'
 
 // Model verilmezse gösterilen basit manken (ölçüler metre, +Y yukarı)
@@ -129,7 +130,7 @@ export default function Viewer({ children, boy = 1.75, etiket, gorunumler = fals
         </svg>
         Sürükleyerek döndür
       </span>
-      <Loader dataInterpolation={(p) => `Yükleniyor… %${p.toFixed(0)}`} />
+      <YuklemeGostergesi />
     </>
   )
 }
