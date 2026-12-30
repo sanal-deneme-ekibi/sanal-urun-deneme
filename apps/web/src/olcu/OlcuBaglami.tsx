@@ -4,7 +4,7 @@
 // Hesapsız: ölçüler yalnızca bu tarayıcıda (localStorage) saklanır.
 // Giriş yapılmışsa: seçili profilin ölçüleri veri tabanından (measurements) gelir, değişince
 // kısa bir beklemeden sonra yeni satır olarak yazılır (şema geçmişi tutar, en son satır okunur).
-// Kol boyu ve iç bacak şemada olmadığı için profil başına bu cihazda tutulur.
+// Kol boyu ve iç bacak da aynı satıra yazılır (ikisi de boş kalabilir).
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -65,6 +65,8 @@ type Baglam = {
   aktarmayiReddet: () => void
 }
 
+// Kol boyu ve iç bacak eskiden yalnızca cihazda tutuluyordu. Artık hesaba yazılıyor; cihazdaki eski
+// değer yalnızca hesaptaki satırda bu iki sütun boşsa okunur, sonra silinir.
 const CIHAZ_EK_ANAHTARI = (profilId: string) => `sanal-urun-deneme.olcu-ek.${profilId}`
 type CihazEk = Pick<HedefOlculer, 'kol_boyu' | 'ic_bacak'>
 function ekOku(profilId: string): CihazEk {
@@ -74,9 +76,9 @@ function ekOku(profilId: string): CihazEk {
     return {}
   }
 }
-function ekYaz(profilId: string, o: HedefOlculer) {
+function ekSil(profilId: string) {
   try {
-    localStorage.setItem(CIHAZ_EK_ANAHTARI(profilId), JSON.stringify({ kol_boyu: o.kol_boyu, ic_bacak: o.ic_bacak }))
+    localStorage.removeItem(CIHAZ_EK_ANAHTARI(profilId))
   } catch {
     // depolama kapalı
   }
@@ -125,7 +127,7 @@ export function OlcuSaglayici({ children }: { children: ReactNode }) {
     let iptal = false
     void supabase
       .from('measurements')
-      .select('boy_cm, gogus_cm, bel_cm, kalca_cm, kilo_kg')
+      .select('boy_cm, gogus_cm, bel_cm, kalca_cm, kilo_kg, kol_boyu_cm, ic_bacak_cm')
       .eq('profile_id', profilId)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -152,7 +154,6 @@ export function OlcuSaglayici({ children }: { children: ReactNode }) {
   }, [profilId])
 
   const hesabaYaz = (id: string, o: HedefOlculer, hemen = false) => {
-    ekYaz(id, o)
     // Zorunlu bir ölçü boşken yazma (kullanıcı kutuyu silip yeniden yazıyor olabilir)
     if (!satirGecerli(o)) return
     const yaz = () => {
@@ -163,6 +164,7 @@ export function OlcuSaglayici({ children }: { children: ReactNode }) {
         .insert({ profile_id: id, ...satiraCevir(o) })
         .then(({ error }) => {
           setKayitDurumu(error ? 'hata' : 'kayitli')
+          if (!error) ekSil(id)
           if (!error) setOkunan((d) => (d && d.profil === id ? { ...d, hesaptaVar: true } : d))
         })
     }

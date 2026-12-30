@@ -5,17 +5,25 @@ const V = { boy: 165, gogus: 92, bel: 70, kalca: 96 }
 
 describe('ölçü satırı', () => {
   it('kilo yoksa null gider', () => {
-    expect(satiraCevir(V)).toEqual({ boy_cm: 165, gogus_cm: 92, bel_cm: 70, kalca_cm: 96, kilo_kg: null })
+    expect(satiraCevir(V)).toEqual({ boy_cm: 165, gogus_cm: 92, bel_cm: 70, kalca_cm: 96, kilo_kg: null, kol_boyu_cm: null, ic_bacak_cm: null })
   })
-  it('veri tabanından metin gelse de sayıya çevrilir, kol/iç bacak cihazdan eklenir', () => {
-    const o = satirdanCevir(
-      { boy_cm: '170.5' as unknown as number, gogus_cm: 95, bel_cm: 75, kalca_cm: 99, kilo_kg: null },
-      { kol_boyu: 60 },
-    )
-    expect(o).toEqual({ boy: 170.5, gogus: 95, bel: 75, kalca: 99, kol_boyu: 60 })
+  it('kol boyu ve iç bacak da satıra yazılır', () => {
+    expect(satiraCevir({ ...V, kol_boyu: 58, ic_bacak: 77 })).toMatchObject({ kol_boyu_cm: 58, ic_bacak_cm: 77 })
+  })
+  it('veri tabanından metin gelse de sayıya çevrilir', () => {
+    const o = satirdanCevir({ boy_cm: '170.5' as unknown as number, gogus_cm: 95, bel_cm: 75, kalca_cm: 99, kilo_kg: null, kol_boyu_cm: '61.0' as unknown as number, ic_bacak_cm: null })
+    expect(o).toEqual({ boy: 170.5, gogus: 95, bel: 75, kalca: 99, kol_boyu: 61 })
+  })
+  it('eski satırda kol/iç bacak boşsa cihazdaki eski değer kullanılır', () => {
+    const o = satirdanCevir({ boy_cm: 170, gogus_cm: 95, bel_cm: 75, kalca_cm: 99, kilo_kg: null, kol_boyu_cm: null, ic_bacak_cm: null }, { kol_boyu: 60, ic_bacak: 78 })
+    expect(o).toMatchObject({ kol_boyu: 60, ic_bacak: 78 })
+  })
+  it('hesaptaki değer cihazdakinden önce gelir', () => {
+    const o = satirdanCevir({ boy_cm: 170, gogus_cm: 95, bel_cm: 75, kalca_cm: 99, kilo_kg: null, kol_boyu_cm: 62, ic_bacak_cm: null }, { kol_boyu: 60 })
+    expect(o.kol_boyu).toBe(62)
   })
   it('gidiş-dönüş aynı ölçüyü verir', () => {
-    const o = { ...V, kilo: 58 }
+    const o = { ...V, kilo: 58, kol_boyu: 59, ic_bacak: 76 }
     expect(ayniOlculer(satirdanCevir(satiraCevir(o)), o)).toBe(true)
   })
 })

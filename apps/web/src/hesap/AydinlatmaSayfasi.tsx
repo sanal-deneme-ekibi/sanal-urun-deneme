@@ -9,7 +9,7 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     maddeler: [
       'Hesap: e-posta adresin ve şifren. Şifren bizde açık hâliyle durmaz, giriş hizmeti tarafından şifrelenerek saklanır.',
       'Profiller: her profil için verdiğin ad ve avatar seçimi (kadın / erkek).',
-      'Ölçüler: boy, göğüs, bel ve kalça; istersen kilo. Kilo girmek zorunlu değildir.',
+      'Ölçüler: boy, göğüs, bel ve kalça; istersen kilo, kol boyu ve iç bacak. Bu üçünü girmek zorunlu değildir.',
     ],
   },
   {
@@ -17,7 +17,6 @@ const BOLUMLER: { baslik: string; maddeler: string[] }[] = [
     maddeler: [
       'Kamera görüntüsü cihazında işlenir, hiçbir sunucuya gönderilmez.',
       'Çektiğin fotoğraflar ve Denemelerim yalnızca bu cihazda, tarayıcının deposunda durur; hesaba yüklenmez.',
-      'Kol boyu ve iç bacak ölçüleri de yalnızca bu cihazda tutulur.',
     ],
   },
   {
