@@ -837,35 +837,30 @@ details.acilir[open] > summary::after {
   flex-direction: column;
   gap: 26px;
 }
-.kahraman-logo {
-  /* Logo açık zemin için çizildi: kendi zemininde, kart olarak durur (koyu temada da aslı görünsün) */
-  width: min(320px, 80vw);
-  height: auto;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  align-self: flex-start;
+/* Tanıtım: logonun tek renkli hali arka planı kaplar (maske resmi + yazı rengi) */
+.kahraman {
+  position: relative;
+  isolation: isolate;
 }
-.kahraman-logo.seffaf {
-  border-radius: 0;
-  box-shadow: none;
+.kahraman-filigran {
+  position: absolute;
+  z-index: -1;
+  inset: -40px -4% -40px -4%;
+  background-color: #ffffff;
+  -webkit-mask: url('/giysee-logo-maske.webp') center / contain no-repeat;
+  mask: url('/giysee-logo-maske.webp') center / contain no-repeat;
+  opacity: 0.07;
+  filter: blur(3px);
+  pointer-events: none;
 }
-/* Temaya göre logo: koyu temada kartlı, açık temada şeffaf olan görünür */
-.logo-acik {
-  display: none;
-}
+/* Açık temada lacivert */
 @media (prefers-color-scheme: light) {
-  :root:not([data-tema='koyu']) .logo-acik {
-    display: block;
-  }
-  :root:not([data-tema='koyu']) .logo-koyu {
-    display: none;
+  :root:not([data-tema='koyu']) .kahraman-filigran {
+    background-color: #1c2160;
   }
 }
-:root[data-tema='acik'] .logo-acik {
-  display: block;
-}
-:root[data-tema='acik'] .logo-koyu {
-  display: none;
+:root[data-tema='acik'] .kahraman-filigran {
+  background-color: #1c2160;
 }
 .marka-isaret {
   width: 40px;
@@ -1151,8 +1146,10 @@ details.acilir[open] > summary::after {
   .kahraman-yazi {
     gap: 18px;
   }
-  .kahraman-logo {
-    width: min(240px, 70vw);
+  .kahraman-filigran {
+    inset: 0 -10%;
+    -webkit-mask-position: center top;
+    mask-position: center top;
   }
   /* Telefonda sahne başlığı Ön/Yan/Arka düğmeleriyle çakışıyor */
   .sahne-etiket {
