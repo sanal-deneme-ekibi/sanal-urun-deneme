@@ -71,6 +71,9 @@ export default function KarsilamaSayfasi() {
       <div className="karsilama-ic">
         <section className="kahraman">
           <div className="kahraman-yazi">
+            {/* Koyu temada logo kendi açık zemininde kart olarak, açık temada zeminsiz (şeffaf) görünür */}
+            <img src={`${import.meta.env.BASE_URL}giysee-logo.webp`} width="700" height="400" alt="GiySee logosu" className="kahraman-logo logo-koyu" />
+            <img src={`${import.meta.env.BASE_URL}giysee-logo-seffaf.webp`} width="700" height="385" alt="GiySee logosu" className="kahraman-logo seffaf logo-acik" />
             <span className="rozet">
               <span className="nokta" data-durum="uygun" />
               3B avatar · beden önerisi · canlı gözlük

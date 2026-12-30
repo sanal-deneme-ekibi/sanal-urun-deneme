@@ -55,7 +55,7 @@ export default function AydinlatmaSayfasi() {
         </button>
         <h1>Aydınlatma metni</h1>
         <p className="aydinlatma-giris">
-          Sanal Ürün Deneme, Erzurum Teknik Üniversitesi Bilgisayar Mühendisliği bitirme projesi olarak geliştirilmektedir.
+          GiySee (Sanal Ürün Deneme), Erzurum Teknik Üniversitesi Bilgisayar Mühendisliği bitirme projesi olarak geliştirilmektedir.
           Bu metin, hesap oluşturduğunda hangi bilgilerinin nasıl işlendiğini anlatır.
         </p>
         {BOLUMLER.map((b) => (

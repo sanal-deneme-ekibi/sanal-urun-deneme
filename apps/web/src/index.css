@@ -837,6 +837,50 @@ details.acilir[open] > summary::after {
   flex-direction: column;
   gap: 26px;
 }
+.kahraman-logo {
+  /* Logo açık zemin için çizildi: kendi zemininde, kart olarak durur (koyu temada da aslı görünsün) */
+  width: min(320px, 80vw);
+  height: auto;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  align-self: flex-start;
+}
+.kahraman-logo.seffaf {
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Temaya göre logo: koyu temada kartlı, açık temada şeffaf olan görünür */
+.logo-acik {
+  display: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema='koyu']) .logo-acik {
+    display: block;
+  }
+  :root:not([data-tema='koyu']) .logo-koyu {
+    display: none;
+  }
+}
+:root[data-tema='acik'] .logo-acik {
+  display: block;
+}
+:root[data-tema='acik'] .logo-koyu {
+  display: none;
+}
+.marka-isaret {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.marka-yazi {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin-left: -8px;
+  line-height: 1;
+}
+.marka-see {
+  color: var(--vurgu);
+}
 .kahraman-yazi h1 {
   font-size: clamp(40px, 5.6vw, 68px);
   line-height: 1.02;
@@ -1106,6 +1150,9 @@ details.acilir[open] > summary::after {
   }
   .kahraman-yazi {
     gap: 18px;
+  }
+  .kahraman-logo {
+    width: min(240px, 70vw);
   }
   /* Telefonda sahne başlığı Ön/Yan/Arka düğmeleriyle çakışıyor */
   .sahne-etiket {
