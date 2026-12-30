@@ -5,6 +5,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 import { kameraAc, kameraHatasi } from './kamera'
 import type { KameraYonu } from './kamera'
 import { kapakKirpimi } from '../bilesenler/foto'
+import { FpsOlcer, fpsGosterilsinMi } from './fps'
 
 export type TakipDurumu = 'yukleniyor' | 'kamera' | 'araniyor' | 'bulundu' | 'hata'
 
@@ -40,6 +41,9 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
   const geri = useRef({ olustur, isle, durumDegisti, modelHatasi })
   geri.current = { olustur, isle, durumDegisti, modelHatasi }
   const [hazir, setHazir] = useState(false)
+  // ?fps ile açılırsa köşede takip hızı görünür (rapordaki ölçüm için)
+  const [fpsAcik] = useState(() => fpsGosterilsinMi(location.search))
+  const [olcum, setOlcum] = useState<{ fps: number; ms: number } | null>(null)
 
   useEffect(() => {
     let takipci: Takipci<S> | undefined
@@ -75,13 +79,25 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
       bildir('araniyor')
 
       let sonZaman = -1
+      const olcer = fpsAcik ? new FpsOlcer() : null
+      let sonGosterim = 0
       const dongu = () => {
         if (iptal || !takipci) return
         // Aynı video karesini iki kez işleme
         if (video.currentTime !== sonZaman) {
           sonZaman = video.currentTime
-          const bulundu = geri.current.isle(takipci.detectForVideo(video, performance.now()))
+          const t0 = performance.now()
+          const bulundu = geri.current.isle(takipci.detectForVideo(video, t0))
           bildir(bulundu ? 'bulundu' : 'araniyor')
+          if (olcer) {
+            const t1 = performance.now()
+            olcer.ekle(t1, t1 - t0)
+            // Ekrana saniyede iki kez yaz; her karede yazmak ölçümü bozar
+            if (t1 - sonGosterim > 500) {
+              sonGosterim = t1
+              setOlcum(olcer.sonuc())
+            }
+          }
         }
         kare = requestAnimationFrame(dongu)
       }
@@ -99,7 +115,7 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
       setHazir(false)
       kapat()
     }
-  }, [yon, videoRef])
+  }, [yon, videoRef, fpsAcik])
 
   return (
     <div className="kamera-alan">
@@ -120,6 +136,11 @@ export default function TakipKamerasi<S>({ yon, olustur, isle, durumDegisti, mod
         {children}
         {fotoRef && hazir && <FotoYakalayici fotoRef={fotoRef} videoRef={videoRef} ayna={yon === 'on'} />}
       </Canvas>
+      {fpsAcik && olcum && (
+        <div className="fps-sayaci" aria-hidden="true">
+          {olcum.fps} FPS · {olcum.ms} ms/kare
+        </div>
+      )}
     </div>
   )
 }
