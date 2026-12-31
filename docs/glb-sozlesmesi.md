@@ -21,7 +21,7 @@
   `Cilt` malzemesinin renk dokusuna (2048 px PNG, `baseColorTexture`) çizilidir; shape key'lerle
   birlikte gerilir, ölçüleri etkilemez. Uygulamada malzemenin rengi değiştirilmemeli (doku kaybolur);
   çizen betik `blender/scripts/ic_camasir.py`.
-- Saç ayrı dosyadadır: `assets/models/sac_<model>_<stil>.glb` (mesh adı `Hair`, ≤ 10.000 üçgen). Kadın
+- Saç ayrı dosyadadır: `assets/models/sac_<model>_<stil>.glb` (mesh adı `Hair`, ≤ 18.000 üçgen). Kadın
   ve erkek için beşer stil var; dokusu gridir, rengi uygulama malzemeyle verir. Avatarla aynı adlı 7 key'i taşır; avatarın ağırlıkları olduğu gibi uygulanır.
   Ölçüleri ve kıyafet şablonlarını etkilemez (boy saçsız ölçülür). Kaynağı MakeHuman sistem
   varlıklarıdır (CC0); hangi stilin hangi modelden geldiği `blender/scripts/sac_olustur.py`'dedir.
