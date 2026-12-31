@@ -19,14 +19,16 @@ Vücut aralıkları betiğin başındaki `TABAN` ve `KEYLER` ayarlarındadır; d
 
 ## Saçı üretmek
 
-Avatardan sonra çalıştırılır; MPFB ve sistem varlık paketi gerekir.
+Avatardan ve tişört şablonundan sonra çalıştırılır; MPFB ve sistem varlık paketi gerekir.
 
 ```bash
-blender --background --python blender/scripts/sac_olustur.py             # kadın
-blender --background --python blender/scripts/sac_olustur.py -- erkek    # erkek
+blender --background --python blender/scripts/sac_olustur.py                 # kadının bütün saçları
+blender --background --python blender/scripts/sac_olustur.py -- erkek        # erkeğin bütün saçları
+blender --background --python blender/scripts/sac_olustur.py -- kadin orgu   # yalnız biri
 ```
 
-`assets/models/sac_<model>.glb` üretilir. Saç modeli ve rengi betiğin başındaki `SACLAR` ayarındadır.
+`assets/models/sac_<model>_<stil>.glb` üretilir. Saç modelleri betiğin başındaki `SACLAR` ayarındadır. Doku gridir;
+renkler uygulamada verilir (`apps/web/src/avatar/sac.ts`). Yeni stil eklerken o dosyaya ve `modeller.ts`'e de ekleyin.
 
 ## Tişört şablonunu üretmek
 
