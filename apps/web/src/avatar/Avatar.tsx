@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { agirliklariUygula, meshBul } from './agirlik'
 import { AVATAR_URL, DRACO_YOLU, SAC_URL, TISORT_URL } from './modeller'
+import { DOKU_PAYI, VARSAYILAN_SAC, useSac } from './sac'
 import { acikKenarlar, omuzKutusu, omuzuIsaretle, ortuluKoseler } from '../kiyafet/ortu'
 import type { Agirliklar, Model } from '../olcu/kalibrasyon'
 
@@ -63,14 +64,24 @@ function OrtuMaskesi({ model, mesh }: { model: Model; mesh: THREE.Mesh }) {
   return null
 }
 
-// Sabit saç (assets/models/sac_<model>.glb, mesh adı Hair): kadın ve erkek avatar kıyafetliyken de
-// ayırt edilsin diye. Avatarla aynı key'leri taşır; aynı ağırlıklarla kafayı izler.
+const sacUrl = (model: Model, stil: string) => (SAC_URL[model] as Record<string, string>)[stil]
+
+// Gri saç dokusunun ortalaması, malzeme rengiyle çarpılınca tam seçilen renge gelsin
+const DOKU_ORTALAMASI = new THREE.Color().setRGB(1 / DOKU_PAYI, 1 / DOKU_PAYI, 1 / DOKU_PAYI, THREE.SRGBColorSpace).r
+
+// Saç (assets/models/sac_<model>_<stil>.glb, mesh adı Hair). Avatarla aynı key'leri taşır; aynı
+// ağırlıklarla kafayı izler. Modeli ve rengi kullanıcı seçer (sac.ts).
 function Sac({ model, agirliklar }: { model: Model; agirliklar: Agirliklar }) {
-  const { scene } = useGLTF(SAC_URL[model], DRACO_YOLU)
+  const { stil, renk } = useSac(model)
+  const { scene } = useGLTF(sacUrl(model, stil), DRACO_YOLU)
   const mesh = useMemo(() => meshBul(scene, 'Hair'), [scene])
   useEffect(() => {
     if (mesh) agirliklariUygula(mesh, agirliklar)
   }, [mesh, agirliklar])
+  useEffect(() => {
+    const m = mesh?.material as THREE.MeshStandardMaterial | undefined
+    m?.color.set(renk).multiplyScalar(1 / DOKU_ORTALAMASI)
+  }, [mesh, renk])
   return <primitive object={scene} />
 }
 
@@ -99,11 +110,14 @@ export default function Avatar({ model, agirliklar, kiyafetAltinda = false, kuma
   return (
     <>
       <primitive object={scene} />
-      <Sac model={model} agirliklar={agirliklar} />
+      {/* Kendi Suspense'i: yeni saç inerken avatar ekrandan kaybolmasın */}
+      <Suspense fallback={null}>
+        <Sac model={model} agirliklar={agirliklar} />
+      </Suspense>
       {kiyafetAltinda && mesh && <OrtuMaskesi model={model} mesh={mesh} />}
     </>
   )
 }
 
 useGLTF.preload(AVATAR_URL.kadin, DRACO_YOLU)
-useGLTF.preload(SAC_URL.kadin, DRACO_YOLU)
+useGLTF.preload(sacUrl('kadin', VARSAYILAN_SAC.kadin.stil), DRACO_YOLU)

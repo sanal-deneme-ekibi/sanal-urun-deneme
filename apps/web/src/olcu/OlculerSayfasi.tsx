@@ -5,6 +5,7 @@ import Avatar from '../avatar/Avatar'
 import OlcuPaneli from './OlcuPaneli'
 import UygunlukPaneli from '../uygunluk/UygunlukPaneli'
 import ModelSecici from '../bilesenler/ModelSecici'
+import SacSecici from '../bilesenler/SacSecici'
 import { useOlculer } from './OlcuBaglami'
 import { MODEL_ETIKETLERI } from './kalibrasyon'
 import { useUrun } from '../urun/UrunBaglami'
@@ -81,6 +82,11 @@ export default function OlculerSayfasi() {
               </svg>
             </Link>
           )}
+
+          <details className="acilir bolum">
+            <summary>Avatarın saçı</summary>
+            <SacSecici />
+          </details>
 
           <details className="acilir bolum">
             <summary>Diğer ürün türleri ve beden tablosu</summary>

@@ -838,6 +838,32 @@ details.acilir[open] > summary::after {
   box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu);
 }
 
+.sac-secici {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px;
+}
+.sac-stiller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sac-stiller button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--cizgi);
+  border-radius: 999px;
+  background: var(--kart);
+  color: var(--metin);
+  font-size: 14px;
+}
+.sac-stiller button[aria-pressed='true'] {
+  background: var(--ters);
+  color: var(--ters-yazi);
+  font-weight: 600;
+}
+
 .teknik {
   font-family: var(--mono);
   font-size: 12px;
