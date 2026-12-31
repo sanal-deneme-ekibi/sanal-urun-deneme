@@ -838,6 +838,53 @@ details.acilir[open] > summary::after {
   box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu);
 }
 
+.ten-secici {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 4px 16px;
+}
+.ten-secici input {
+  appearance: none;
+  height: 32px;
+  background: transparent;
+}
+.ten-secici input::-webkit-slider-runnable-track {
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cam-cizgi);
+  background: var(--serit);
+}
+.ten-secici input::-moz-range-track {
+  height: 16px;
+  border-radius: 999px;
+  background: var(--serit);
+}
+.ten-secici input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--ton);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+.ten-secici input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--ton);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+.ten-uclar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--soluk);
+}
+
 .sac-secici {
   display: flex;
   flex-direction: column;

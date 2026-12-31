@@ -1,8 +1,8 @@
 // Avatarın saç modeli ve rengi. Seçim her avatar (kadın / erkek) için ayrı, yalnızca bu tarayıcıda
 // saklanır; ölçüleri ve kıyafeti etkilemez, hesaba yazılmaz.
 
-import { useSyncExternalStore } from 'react'
 import type { Model } from '../olcu/kalibrasyon'
+import { tercihDeposu } from './tercih'
 
 /** Dosya adı: assets/models/sac_<model>_<stil>.glb (üreten: blender/scripts/sac_olustur.py) */
 export const SAC_STILLERI = {
@@ -31,8 +31,6 @@ export const VARSAYILAN_SAC: SacKaydi = {
   erkek: { stil: 'kisa', renk: '#524236' },
 }
 
-const ANAHTAR = 'sanal-urun-deneme.sac.v1'
-
 /** Kayıttan okunanı denetler: bilinmeyen stil ya da renk (ör. listeden kaldırılmış) varsayılana döner */
 export function sacKaydiniCoz(metin: string | null): SacKaydi {
   let ham: Partial<Record<Model, Partial<SacSecimi>>> | null = null
@@ -51,35 +49,11 @@ export function sacKaydiniCoz(metin: string | null): SacKaydi {
   return { kadin: coz('kadin'), erkek: coz('erkek') }
 }
 
-function oku(): SacKaydi {
-  try {
-    return sacKaydiniCoz(localStorage.getItem(ANAHTAR))
-  } catch {
-    return VARSAYILAN_SAC
-  }
-}
-
-let kayit: SacKaydi | null = null
-const dinleyenler = new Set<() => void>()
-const anlik = () => (kayit ??= oku())
-const dinle = (f: () => void) => {
-  dinleyenler.add(f)
-  return () => {
-    dinleyenler.delete(f)
-  }
-}
+const depo = tercihDeposu('sanal-urun-deneme.sac.v1', sacKaydiniCoz)
 
 export function sacSec(model: Model, degisen: Partial<SacSecimi>) {
-  const eski = anlik()
-  kayit = { ...eski, [model]: { ...eski[model], ...degisen } }
-  try {
-    localStorage.setItem(ANAHTAR, JSON.stringify(kayit))
-  } catch {
-    // Gizli sekme vb.: kaydedilemezse de seçim bu oturumda geçerli
-  }
-  dinleyenler.forEach((f) => f())
+  const eski = depo.oku()
+  depo.yaz({ ...eski, [model]: { ...eski[model], ...degisen } })
 }
 
-export function useSac(model: Model): SacSecimi {
-  return useSyncExternalStore(dinle, anlik)[model]
-}
+export const useSac = (model: Model): SacSecimi => depo.useDeger()[model]
