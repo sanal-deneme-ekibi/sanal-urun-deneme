@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { agirliklariUygula, meshBul } from './agirlik'
 import { AVATAR_URL, DRACO_YOLU, SAC_URL, TISORT_URL } from './modeller'
 import { DOKU_PAYI, VARSAYILAN_SAC, useSac } from './sac'
+import { DOKU_TENI, tenRengi, useTen } from './ten'
 import { acikKenarlar, omuzKutusu, omuzuIsaretle, ortuluKoseler } from '../kiyafet/ortu'
 import type { Agirliklar, Model } from '../olcu/kalibrasyon'
 
@@ -19,28 +20,34 @@ type Props = {
   kumasRengi?: string
 }
 
-type Ek = { ortu: { value: number }; renk: { value: THREE.Color } }
+type Ek = { ortu: { value: number }; renk: { value: THREE.Color }; ten: { value: THREE.Color } }
+
+const DOKU_TENI_RENGI = new THREE.Color(`rgb(${DOKU_TENI.join(', ')})`)
 
 // Cilt malzemesine bir kez eklenen ek: aOrtu = 1 köşe içeri çekilir, 2 içeri çekilir ve kumaş rengine
 // boyanır. uOrtu 0 iken etkisizdir; Ölçülerim ekranı aynı (önbellekteki) avatarı kullandığı için
 // orada 0'a çekilir.
+// uTen: ten rengi. Dokuda yalnız ten ve koyu gri çamaşır var; ten ne kadar baskınsa renk o kadar
+// kaydırılır, çamaşır (kırmızısı lineer 0,042) olduğu gibi kalır.
 function ortuEki(mesh: THREE.Mesh): Ek {
   const m = mesh.material as THREE.Material
   if (!m.userData.ek) {
-    const ek: Ek = { ortu: { value: 0 }, renk: { value: new THREE.Color('#e8e8e8') } }
+    const ek: Ek = { ortu: { value: 0 }, renk: { value: new THREE.Color('#e8e8e8') }, ten: { value: DOKU_TENI_RENGI.clone() } }
     m.userData.ek = ek
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uOrtu = ek.ortu
       shader.uniforms.uKumas = ek.renk
+      shader.uniforms.uTen = ek.ten
+      shader.uniforms.uDokuTeni = { value: DOKU_TENI_RENGI }
       shader.vertexShader = shader.vertexShader
         .replace('void main() {', 'attribute float aOrtu;\nuniform float uOrtu;\nvarying float vOrtu;\nvoid main() {\nvOrtu = aOrtu;')
         .replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed -= normalize(objectNormal) * min(aOrtu, 1.0) * uOrtu;')
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', 'uniform float uOrtu;\nuniform vec3 uKumas;\nvarying float vOrtu;\nvoid main() {')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif (uOrtu > 0.0 && vOrtu > 1.5) diffuseColor.rgb = uKumas;')
+        .replace('void main() {', 'uniform float uOrtu;\nuniform vec3 uKumas;\nuniform vec3 uTen;\nuniform vec3 uDokuTeni;\nvarying float vOrtu;\nvoid main() {')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb += (uTen - uDokuTeni) * clamp((diffuseColor.r - 0.042) / (uDokuTeni.r - 0.042), 0.0, 1.0);\nif (uOrtu > 0.0 && vOrtu > 1.5) diffuseColor.rgb = uKumas;')
     }
     // Malzeme ilk çizimde derlenmiş olabilir; farklı anahtar vermezsek three eski programı yeniden kullanır
-    m.customProgramCacheKey = () => 'avatar-ortu'
+    m.customProgramCacheKey = () => 'avatar-ortu-ten'
     m.needsUpdate = true
   }
   return m.userData.ek as Ek
@@ -89,6 +96,7 @@ function Sac({ model, agirliklar }: { model: Model; agirliklar: Agirliklar }) {
 export default function Avatar({ model, agirliklar, kiyafetAltinda = false, kumasRengi = '#e8e8e8' }: Props) {
   const { scene } = useGLTF(AVATAR_URL[model], DRACO_YOLU)
   const mesh = useMemo(() => meshBul(scene, 'Avatar'), [scene])
+  const ton = useTen(model)
 
   useEffect(() => {
     if (mesh) agirliklariUygula(mesh, agirliklar)
@@ -106,6 +114,10 @@ export default function Avatar({ model, agirliklar, kiyafetAltinda = false, kuma
   useEffect(() => {
     if (mesh) ortuEki(mesh).renk.value.set(kumasRengi)
   }, [mesh, kumasRengi])
+
+  useEffect(() => {
+    if (mesh) ortuEki(mesh).ten.value.set(tenRengi(ton))
+  }, [mesh, ton])
 
   return (
     <>
